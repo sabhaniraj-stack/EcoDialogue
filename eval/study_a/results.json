@@ -1,0 +1,101 @@
+{
+  "seed": 42,
+  "n_train": 8000,
+  "n_test": 2000,
+  "models": {
+    "mean_baseline": {
+      "cv_MAE": 781.9,
+      "best_params": {},
+      "fit_seconds": 0.3,
+      "test": {
+        "MAE": 777.22,
+        "RMSE": 1020.04,
+        "R2": -0.0008
+      }
+    },
+    "ridge": {
+      "cv_MAE": 210.53,
+      "best_params": {
+        "model__alpha": 10
+      },
+      "fit_seconds": 1.4,
+      "test": {
+        "MAE": 205.58,
+        "RMSE": 285.81,
+        "R2": 0.9214
+      }
+    },
+    "random_forest": {
+      "cv_MAE": 208.93,
+      "best_params": {
+        "model__max_depth": null,
+        "model__min_samples_leaf": 1,
+        "model__n_estimators": 300
+      },
+      "fit_seconds": 28.3,
+      "test": {
+        "MAE": 205.63,
+        "RMSE": 269.88,
+        "R2": 0.9299
+      }
+    },
+    "xgboost": {
+      "cv_MAE": 77.41,
+      "best_params": {
+        "model__learning_rate": 0.1,
+        "model__max_depth": 3,
+        "model__n_estimators": 1500
+      },
+      "fit_seconds": 55.1,
+      "test": {
+        "MAE": 74.86,
+        "RMSE": 101.75,
+        "R2": 0.99
+      }
+    }
+  },
+  "chosen_by_cv": "xgboost",
+  "error_by_group_MAE": {
+    "Diet": {
+      "omnivore": 79.67,
+      "pescatarian": 71.79,
+      "vegan": 75.19,
+      "vegetarian": 72.5
+    },
+    "Transport": {
+      "private": 104.18,
+      "public": 63.15,
+      "walk/bicycle": 58.25
+    },
+    "Heating": {
+      "coal": 79.41,
+      "electricity": 68.49,
+      "natural gas": 71.08,
+      "wood": 80.29
+    }
+  },
+  "ablation_without_sex_body_type": {
+    "with": {
+      "MAE": 74.86,
+      "RMSE": 101.75,
+      "R2": 0.99
+    },
+    "without": {
+      "MAE": 238.57,
+      "RMSE": 318.97,
+      "R2": 0.9021
+    }
+  },
+  "shap_top10_mean_abs_kg": {
+    "Vehicle Monthly Distance Km": 457.3,
+    "Frequency of Traveling by Air": 440.7,
+    "Body Type": 182.0,
+    "How Many New Clothes Monthly": 168.5,
+    "Sex_female": 163.0,
+    "Waste Bag Weekly Count": 139.6,
+    "Waste Bag Size": 121.0,
+    "Vehicle Type_electric": 107.7,
+    "Heating Energy Source_electricity": 85.8,
+    "Heating Energy Source_coal": 75.3
+  }
+}

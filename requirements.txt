@@ -6,3 +6,6 @@ httpx
 python-dotenv
 pytest
 scikit-learn
+xgboost
+shap
+joblib
