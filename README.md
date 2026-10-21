@@ -18,6 +18,8 @@ BSc Computer Science final year project, University of West London, 2026/27.
 | `scripts/` | Download and audit scripts |
 | `docs/` | Data audits, ethics, literature notes |
 
+Everything runs locally (no Docker). Supabase is the only hosted part (Postgres + Storage).
+
 ## Setup
 ```
 py -m venv .venv
