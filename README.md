@@ -25,12 +25,12 @@ Everything runs locally (no Docker). Supabase is the only hosted part (Postgres 
 py -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/download_d1.py
-python scripts/prepare_model_a.py
-python scripts/train_model_a.py
+python scripts/download_real_data.py
+python scripts/train_real_models.py
 pytest backend/tests
 ```
 Copy `.env.example` to `.env` and fill in keys (never commit `.env`).
 
 ## Status
-Phase 1 (Oct to Nov 2026): folder structure created, D1 audited, extraction schema drafted, Model A trained and compared (XGBoost wins, test MAE 74.9 kg CO2/month, R2 0.990 on synthetic labels; see `eval/study_a/`). 16 tests pass. D2 not yet obtained, so Model B and the vehicle engine are blocked.
+Phase 1 (Oct to Nov 2026): folder structure created. **Model A now uses real survey data** (not the synthetic Kaggle set): three XGBoost component models trained on RECS 2020 (home electricity R2 0.52, other fuel R2 0.69) and NHTS 2022 (vehicle miles, weak, R2 0.06). CO2 will be computed in code with DESNZ factors. Diet, flights, waste and shopping are rule-based. The synthetic D1 model is kept only as a comparison. 27 tests pass. Details: `docs/data_audit_real.md`, `eval/study_a/real/`.
+D2 (vehicles, for Model B) is still not obtained.

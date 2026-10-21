@@ -22,3 +22,6 @@ Study A, ML regression (RQ1). Run `python scripts/train_model_a.py` (after `prep
 - The first XGBoost grid put the best setting on every edge, so the grid was widened once (CV MAE 82.3 to 77.4). That decision used CV results, but the first run's test scores were printed in the same output, so the test set was seen once before the final run. No other changes were made after seeing test numbers.
 - Only `n_estimators` (1500) is still at its grid edge; further tuning would give small gains.
 - Study A items still to do: Model B on unseen cars (needs D2), per-user SHAP in the app.
+
+## Note (2026-10-21)
+This folder is the SYNTHETIC D1 model, kept only as a comparison. The main Model A now uses real survey data: see `real/`.

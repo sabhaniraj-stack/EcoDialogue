@@ -6,3 +6,5 @@
 Run from the repo root.
 - `prepare_model_a.py` runs the Model A pre-training pipeline: clean, split, fit encoder on train, sanity checks, writes `models/model_a/feature_schema.json` and `data/processed/model_a_split.json`
 - `train_model_a.py` trains and compares the mean baseline, Ridge, Random Forest and XGBoost (5-fold CV on train), scores the test set once, runs the ablation and SHAP, saves `models/model_a/model_a.joblib` and `eval/study_a/results.*` (about 2 minutes)
+- `download_real_data.py` downloads RECS 2020 and NHTS 2022 (public) into `data/raw/`
+- `train_real_models.py` trains and compares the three real-data models (about 15 minutes), saves `models/model_a/<task>.joblib` and `eval/study_a/real/results.*`

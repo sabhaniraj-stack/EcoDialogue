@@ -5,3 +5,4 @@
 - `proposal/` the two original proposal PDFs
 - `ethics/` ethics form and approval documents
 - `literature/` literature review notes
+- `data_audit_real.md` the REAL data used for Model A (RECS 2020, NHTS 2022): sources, filters, features, limits

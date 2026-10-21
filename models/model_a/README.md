@@ -1,6 +1,12 @@
 # models/model_a
 
-- `feature_schema.json` written by `scripts/prepare_model_a.py`: seed, split sizes, input columns, encodings and vocabularies, the 40 (or 37 without Sex/Body Type) feature names, train numeric ranges, target stats.
-- `model_a.joblib` written by `scripts/train_model_a.py`: a dict with the full pipeline (encoder + XGBoost), the 19 input columns, the model name and seed. Load with `joblib.load`, then `bundle["pipeline"].predict(DataFrame[bundle["input_columns"]])` gives kg CO2 per month. Git-ignored; the real copy goes to Supabase Storage.
+Real-data component models (main), trained by `scripts/train_real_models.py`. Each `.joblib` is a dict: `pipeline` (encoder + XGBoost), `categorical`, `numeric` (input columns), `labels` (code -> text from the RECS codebook), `unit`, `model_name`, `train_numeric_range`. Predict with `bundle["pipeline"].predict(frame[categorical + numeric])`. Git-ignored; the real copies go to Supabase Storage.
 
-Current model: XGBoost (learning rate 0.1, depth 3, 1500 trees). Results: `eval/study_a/results.md`.
+| File | Predicts | Data |
+|---|---|---|
+| `home_electricity.joblib` | annual electricity, kWh | RECS 2020 |
+| `home_other_fuel.joblib` | annual gas + propane + oil, kWh | RECS 2020 |
+| `vehicle_miles.joblib` | annual miles of a vehicle (weak, R2 0.06) | NHTS 2022 |
+
+Legacy synthetic comparison (not the main model): `model_a.joblib` and `feature_schema.json` (Kaggle D1, 19 fields).
+Results: `eval/study_a/real/results.md`.
