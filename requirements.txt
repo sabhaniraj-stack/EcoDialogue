@@ -5,3 +5,4 @@ uvicorn[standard]
 httpx
 python-dotenv
 pytest
+scikit-learn

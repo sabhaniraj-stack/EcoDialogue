@@ -6,3 +6,4 @@
 - `api/` HTTP endpoints
 - `services/` one module per pipeline step
 - `db/` Supabase access
+- `ml/` Model A pre-training pipeline (cleaning, encoding, split)

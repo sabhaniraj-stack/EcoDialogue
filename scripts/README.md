@@ -4,3 +4,4 @@
 - `audit_d1.py` prints a data audit report for D1
 
 Run from the repo root.
+- `prepare_model_a.py` runs the Model A pre-training pipeline: clean, split, fit encoder on train, sanity checks, writes `models/model_a/feature_schema.json` and `data/processed/model_a_split.json`

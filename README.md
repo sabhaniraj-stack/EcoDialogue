@@ -31,4 +31,4 @@ pytest backend/tests
 Copy `.env.example` to `.env` and fill in keys (never commit `.env`).
 
 ## Status
-Phase 1 (Oct to Nov 2026): folder structure created, D1 audited, extraction schema drafted and tested (8 tests pass). D2 not yet obtained. Nothing else is implemented.
+Phase 1 (Oct to Nov 2026): folder structure created, D1 audited, extraction schema drafted, Model A pre-training pipeline built (clean, encode, split; 15 tests pass). No model trained yet. D2 not yet obtained.
