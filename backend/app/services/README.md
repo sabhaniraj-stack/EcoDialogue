@@ -1,14 +1,23 @@
 # backend/app/services
 
-One module per pipeline step. All are placeholders (docstring only) until phase 2/3.
+One module per pipeline step.
 
-| File | Pipeline step |
-|---|---|
-| `extractor.py` | 2 DeepSeek V4 Flash extraction (words only) |
-| `validator.py` | 3 units, ranges, follow-up questions |
-| `feature_builder.py` | 4 same encoding as training |
-| `predictor.py` | 5 Model A, kg CO2 per month |
-| `scenario_engine.py` | 6 SHAP drivers and what-if reruns |
-| `vehicle_engine.py` | C4 car lookup, Model B, EV via UK grid factor |
-| `explainer.py` | 8 grounded advice from the result object only |
-| `faithfulness.py` | 9 every number in the advice must match the result |
+| File | Status | Pipeline step |
+|---|---|---|
+| `emissions.py` | **done, tested** | CO2 calculator: kWh, miles and answers -> kg CO2e per month with direct/upstream split, assumptions and not-modelled list |
+| `predictor.py` | **done, tested** | step 5: loads the trained real-data models; predicts home kWh and vehicle miles from survey-coded inputs |
+| `extractor.py` | placeholder | step 2: DeepSeek V4 Flash extraction (words only) |
+| `validator.py` | placeholder | step 3: units, ranges, follow-up questions |
+| `feature_builder.py` | placeholder | step 4: map chat answers to survey codes |
+| `scenario_engine.py` | placeholder | step 6: SHAP drivers and what-if reruns |
+| `vehicle_engine.py` | placeholder | C4: car lookup and Model B (needs dataset D2) |
+| `explainer.py` | placeholder | step 8: grounded advice from the result object only |
+| `faithfulness.py` | placeholder | step 9: every number in the advice must match the result |
+
+## How the calculator works (`emissions.py`)
+`monthly_footprint(FootprintInputs(...))` returns the verified result object: total and breakdown (home electricity, home fuel, car, flights, transit, waste, diet), each split into direct and upstream (well-to-tank and grid losses), the inputs, the factor set, assumptions, and what is not modelled.
+- Home energy is per household and is divided by household size.
+- Electric cars are costed as kWh per mile x UK grid factor (never zero); this agrees with DESNZ's own published electric-car factor within 2% (tested).
+- Plug-in hybrids = petrol tailpipe + electricity. Their fuel upstream uses petrol's well-to-tank ratio because DESNZ's row mixes fuel and electricity.
+- Annual / 12 = monthly. Yearly = 12 x monthly, not a forecast.
+- Not modelled: shopping and goods, clothes, digital use, home construction and car manufacture, wood (biogenic), water.

@@ -7,3 +7,5 @@ pytest tests. Run from the repo root: `pytest backend/tests`.
 - `test_preprocessing.py` cleaning, split (80/20, disjoint, repeatable), encoder shapes (40 / 37 features), no NaN, no data-dependent state, and that a chat-schema profile encodes exactly like a training row
 - `test_preprocessing.py` also checks that the saved Model A predicts sensibly from a chat-schema profile (skipped if the model file is missing)
 - `test_real_data.py` no leaky features, target filters, disjoint repeatable splits, encoder handles unseen categories and missing numbers, codebook parsing, and saved models give plausible predictions (27 tests in total pass)
+- `test_emissions.py` the calculator: factors checked by hand against DESNZ values, electric car not zero and within 2% of DESNZ, plug-in hybrid between petrol and electric, diet ordering, bad inputs rejected, totals add up, household division, every factor has a source
+- `test_predictor_footprint.py` end to end: survey home -> predicted kWh -> footprint; unknown inputs rejected; missing inputs allowed (44 tests in total pass)

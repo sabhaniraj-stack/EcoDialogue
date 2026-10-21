@@ -10,7 +10,7 @@ Everything runs locally (no Docker). Supabase is the only hosted part (Postgres 
 ## Folders (each has its own README)
 | Folder | Purpose |
 |---|---|
-| `backend/` | FastAPI server: `app/` (api, services, db, schema) and `tests/` |
+| `backend/` | FastAPI server: `app/` (api, services incl. CO2 calculator, ml, data, db, schema) and `tests/` |
 | `frontend/` | React + Chart.js dashboard (not started) |
 | `database/` | Supabase table definitions (not written yet) |
 | `notebooks/` | Colab training notebooks for Model A and B |
@@ -32,5 +32,5 @@ pytest backend/tests
 Copy `.env.example` to `.env` and fill in keys (never commit `.env`).
 
 ## Status
-Phase 1 (Oct to Nov 2026): folder structure created. **Model A now uses real survey data** (not the synthetic Kaggle set): three XGBoost component models trained on RECS 2020 (home electricity R2 0.52, other fuel R2 0.69) and NHTS 2022 (vehicle miles, weak, R2 0.06). CO2 will be computed in code with DESNZ factors. Diet, flights, waste and shopping are rule-based. The synthetic D1 model is kept only as a comparison. 27 tests pass. Details: `docs/data_audit_real.md`, `eval/study_a/real/`.
+Phase 1 (Oct to Nov 2026): folder structure created. **Model A now uses real survey data** (not the synthetic Kaggle set): three XGBoost component models trained on RECS 2020 (home electricity R2 0.52, other fuel R2 0.69) and NHTS 2022 (vehicle miles, weak, R2 0.06). CO2 will be computed in code with DESNZ factors. Diet, flights, waste and shopping are rule-based. The synthetic D1 model is kept only as a comparison. **CO2 calculator built** (DESNZ 2026 factors, 109 in `backend/app/data/emission_factors.csv`; electric cars costed through electricity, not zero). 44 tests pass. Details: `docs/data_audit_real.md`, `eval/study_a/real/`.
 D2 (vehicles, for Model B) is still not obtained.

@@ -8,3 +8,4 @@ Run from the repo root.
 - `train_model_a.py` trains and compares the mean baseline, Ridge, Random Forest and XGBoost (5-fold CV on train), scores the test set once, runs the ablation and SHAP, saves `models/model_a/model_a.joblib` and `eval/study_a/results.*` (about 2 minutes)
 - `download_real_data.py` downloads RECS 2020 and NHTS 2022 (public) into `data/raw/`
 - `train_real_models.py` trains and compares the three real-data models (about 15 minutes), saves `models/model_a/<task>.joblib` and `eval/study_a/real/results.*`
+- `build_emission_factors.py` extracts the curated factors from the DESNZ 2026 spreadsheet into `backend/app/data/emission_factors.csv` (needs `data/raw/desnz2026_flat.xlsx`)
