@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.ipynb_checkpoints/
+node_modules/
+# datasets are re-downloadable (see scripts/); models go to Supabase Storage
+data/raw/*
+!data/raw/.gitkeep
+*.joblib
