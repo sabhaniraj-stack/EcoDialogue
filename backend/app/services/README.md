@@ -27,3 +27,7 @@ One module per pipeline step.
 ## Chat layer (done, tested)
 - `validator.py` 15 cross-field rules (`validate`), clearing of error fields (`apply_errors`), follow-up questions (`follow_up`, `optional_questions`), list of assumed values (`assumed_values`)
 - `feature_builder.py` answers -> survey codes (`to_home_profile`) and -> calculator inputs (`to_footprint_inputs`), with every assumption returned as a note; flight distance assumptions live here
+
+## Explanations and scenarios (done, tested)
+- `scenario_engine.py` `explain_home` (per-household SHAP drivers in kWh a year, grouped to original questions, additive, UK-scaled) and `run_scenarios` (13 scenarios: calculator, model rerun, assumption). Heat pump assumptions are constants at the top of the file.
+- `pipeline.py` `analyse(profile)` returns the verified result object with per-stage timings; `compute(...)` is the footprint for one profile with an optional home-prediction cache.

@@ -12,3 +12,4 @@ pytest tests. Run from the repo root: `pytest backend/tests`.
 - UK calibration tests: factors are applied correctly, the calibration record is sane and still passes its independent checks (guard against regressions); the assumption text reflects the calibration flag (47 tests in total pass)
 - `conftest.py` shared fixtures (a complete profile)
 - `test_chat_layer.py` schema registry, lenient LLM parsing, conditional required fields, follow-up order, every validator rule, unit conversions, survey code bands, all emitted codes checked against the official codebook, end-to-end to a footprint (91 tests in total pass)
+- `test_scenarios.py` SHAP additivity and grouping, UK scaling, plain-English labels, scenarios checked against hand calculation, heat pump assumptions, applicability rules, ranking, model-rerun cache, result object completeness (102 tests in total pass)

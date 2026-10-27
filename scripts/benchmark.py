@@ -155,6 +155,37 @@ def bench_chat_layer():
     }
 
 
+def bench_pipeline(n_runs=40):
+    """Full analysis of one household: per-stage latency, cold start, SHAP and scenario counts."""
+    from app import schema
+    from app.services import pipeline, scenario_engine as se
+
+    prof = schema.ExtractedProfile(
+        home_type="semi-detached or terraced house", floor_area_m2=95, household_size=2, bedrooms=3, main_heating_fuel="mains gas",
+        water_heating_fuel="mains gas", has_air_conditioning=False, tvs=2, fridges=1, washer_loads_per_week=4, number_of_windows=9,
+        owns_car=True, car_fuel="petrol", car_distance_per_year=5000, distance_unit="miles", domestic_return_flights=0,
+        short_haul_return_flights=1, long_haul_return_flights=1, diet="omnivore", has_dryer=True, insulation="poorly insulated",
+        day_thermostat_c=21)
+    se._explainer.cache_clear()
+    t0 = time.perf_counter()
+    se.explain_home(prof)                       # builds both SHAP explainers
+    cold_shap_ms = (time.perf_counter() - t0) * 1000
+    pipeline.analyse(prof)                      # warm everything else
+    runs = [pipeline.analyse(prof) for _ in range(n_runs)]
+    stages = {}
+    for k in runs[0]["timings_ms"]:
+        xs = [r["timings_ms"][k] for r in runs]
+        stages[k] = {"p50_ms": round(pct(xs, 50), 2), "p95_ms": round(pct(xs, 95), 2), "max_ms": round(max(xs), 2)}
+    shap_only = timeit_ms(lambda: se.explain_home(prof), 60, 5)
+    return {
+        "runs": n_runs, "cold_shap_explainer_build_ms": round(cold_shap_ms, 1), "stages": stages,
+        "shap_explain_home": shap_only, "scenarios_defined": len(se.SCENARIOS),
+        "scenarios_applicable": len(runs[0]["scenarios"]) + len(runs[0]["scenarios_not_ranked"]),
+        "scenarios_ranked": len(runs[0]["scenarios"]),
+        "result_object_kb": round(len(json.dumps(runs[0]).encode()) / 1024, 1),
+    }
+
+
 def repo_stats():
     py = [p for d in ("backend", "scripts") for p in (ROOT / d).rglob("*.py") if ".venv" not in p.parts]
     tests = [p for p in py if p.name.startswith("test_")]
@@ -198,6 +229,14 @@ def flat(rec):
             f[f"chat {k} p50 ms"] = cl[k]["p50_ms"]
         f["chat fields (required/total)"] = f"{cl['fields_required']}/{cl['fields_total']}"
         f["validator rules"] = cl["validator_rules"]
+    pl = rec.get("pipeline")
+    if pl:
+        f["analysis total p50 ms"] = pl["stages"]["total"]["p50_ms"]
+        f["analysis total p95 ms"] = pl["stages"]["total"]["p95_ms"]
+        f["SHAP explain p50 ms"] = pl["shap_explain_home"]["p50_ms"]
+        f["cold SHAP build ms"] = pl["cold_shap_explainer_build_ms"]
+        f["scenarios defined"] = pl["scenarios_defined"]
+        f["result object KB"] = pl["result_object_kb"]
     f["tests passed"] = rec["tests"]["passed"] if rec["tests"] else None
     f["code lines"] = rec["repo"]["code_lines"]
     f["test lines"] = rec["repo"]["test_lines"]
@@ -218,6 +257,7 @@ def main():
         "models": {t: bench_model(t, results_json) for t in rd.TASKS},
         "speed": bench_calculator(),
         "chat_layer": bench_chat_layer(),
+        "pipeline": bench_pipeline(),
         "tests": None if a.skip_tests else run_tests(),
         "repo": repo_stats(),
     }
@@ -256,6 +296,15 @@ def main():
         for k in ("profile_parse", "lenient_parse_3_bad_fields", "validate", "follow_up", "to_home_profile", "to_footprint_inputs"):
             v = cl[k]
             L.append(f"| {k} | {v['p50_ms']} | {v['p95_ms']} | {v['p99_ms']} | {v['n']} |")
+        L.append("")
+    pl = rec.get("pipeline")
+    if pl:
+        L += ["", f"## Full analysis of one household (validate, models, footprint, SHAP, scenarios), {pl['runs']} runs", "",
+              f"- Cold start (building the two SHAP explainers): {pl['cold_shap_explainer_build_ms']} ms",
+              f"- {pl['scenarios_defined']} scenarios defined, {pl['scenarios_applicable']} apply to this household, {pl['scenarios_ranked']} ranked; result object {pl['result_object_kb']} KB",
+              "", "| Stage | p50 (ms) | p95 (ms) | max (ms) |", "|---|---|---|---|"]
+        L += [f"| {k} | {v['p50_ms']} | {v['p95_ms']} | {v['max_ms']} |" for k, v in pl["stages"].items()]
+        L.append(f"| SHAP explanation alone | {pl['shap_explain_home']['p50_ms']} | {pl['shap_explain_home']['p95_ms']} | - |")
         L.append("")
     if rec["tests"]:
         L.append(f"- Tests: {rec['tests']['passed']} passed, {rec['tests']['failed']} failed in {rec['tests']['seconds']} s")

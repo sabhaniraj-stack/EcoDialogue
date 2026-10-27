@@ -33,3 +33,33 @@ Conventions: timings are p50 (median) in milliseconds on one machine (Windows 11
 | Code | 1,433 -> 1,874 lines |
 
 **Limits.** The validator rules are judgement-based thresholds (for example under 8 m2 per bedroom, over 50,000 miles a year). They are not yet tuned against real user answers; the pilot should count how often warnings fire. Climate is fixed to the survey's "Marine" zone for all UK users.
+
+## Step B: per-user SHAP, what-if scenarios, analysis pipeline (2026-10-27)
+
+**What.** `services/scenario_engine.py`: SHAP drivers for one household (grouped back to the original questions, scaled by the UK factor so they add up to the number shown) and 13 ranked what-if scenarios. `services/pipeline.py`: one call (`analyse`) that validates, predicts, computes the footprint, explains and runs scenarios, with every stage timed inside the result object.
+
+**Why.** Contribution C2: a per-person explanation plus feasible what-if changes, rather than a bare total (the gap the proposal found in PCCT). Scenarios are the answer to "which change would help most".
+
+**Design decisions.**
+- Three scenario methods, labelled in the output: *calculator* (car fuel, distance, flights, diet: deterministic), *model rerun* (insulation, draught-proofing, thermostat, tumble dryer: reruns the survey models, labelled "indicative" because it is an association between survey homes, not a controlled experiment), *assumption* (heat pump).
+- Heat pump: the survey cannot say how efficient a heat pump is, so the scenario uses stated assumptions (all gas, LPG or oil use is heating and hot water; boiler efficiency 85%; heat pump seasonal efficiency 3.0). These are typical values, not measured or from DESNZ, and are shown in the scenario note. Change them in `scenario_engine.py` if better figures are found.
+- Calculator-only scenarios reuse the cached home-model predictions. A test proves the models run only 5 times (1 baseline + 4 model-rerun scenarios) for 13 scenarios.
+- Negligible (under 0.5 kg a month) and harmful scenarios are kept in `scenarios_not_ranked`, not hidden, so the report can quote them.
+
+**Measurements** (one typical 2-person UK home, 40 runs).
+| Stage | p50 (ms) | p95 (ms) |
+|---|---|---|
+| validate | 0.01 | 0.01 |
+| models + footprint | 28.7 | 30.3 |
+| SHAP drivers (2 models) | 60.1 | 62.2 |
+| 13 scenarios (4 rerun the models) | 116.1 | 121.2 |
+| **whole analysis** | **204.6** | **210.5** |
+Other: SHAP explainers take 175 ms to build once (cold start); result object 9.5 KB; 13 scenarios defined, all 13 apply to this home, 8 ranked; tests 91 -> 102; code 1,874 -> 2,130 lines.
+
+**Accuracy checks (tests).** SHAP is additive: typical home + sum of effects = prediction within 1 kWh. Calculator scenarios match hand calculation exactly: one fewer long-haul return flight = 12,000 km x 0.15282 / 12 = 152.82 kg CO2e a month; omnivore (medium) to vegan = (5.63 - 2.89) x 365 / 12 = 83.35 kg a month.
+
+**Findings worth quoting.**
+- For the demo home (582 kg CO2e a month), the biggest single changes are flights (one fewer long-haul return flight saves 26%), an electric car (20%), going vegan (14%) and a heat pump (9%, assumption-based). The survey models find small effects from insulation, draught-proofing, the thermostat and a tumble dryer (about 1.4 to 2.6 kg a month each). Respondent-reported insulation is a weak signal, so treat these as indicative.
+- Top electricity drivers for this home: no air conditioning, gas heating, house type, gas water heating, floor area (all lowering use compared with a typical US survey home).
+
+**Limits.** SHAP shows what the model learned from US survey homes, not cause and effect. The home-energy models explain only part of the variation (R2 0.52 and 0.69), so scenario effects from model reruns are approximate. The first call after start-up is slow (about 2 s including library imports and the SHAP build).
