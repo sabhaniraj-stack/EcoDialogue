@@ -21,3 +21,5 @@ One module per pipeline step.
 - Plug-in hybrids = petrol tailpipe + electricity. Their fuel upstream uses petrol's well-to-tank ratio because DESNZ's row mixes fuel and electricity.
 - Annual / 12 = monthly. Yearly = 12 x monthly, not a forecast.
 - Not modelled: shopping and goods, clothes, digital use, home construction and car manufacture, wood (biogenic), water.
+
+`predictor.predict_home(profile, region="uk")` scales the US-trained home-energy models to typical UK use with the factors in `data/uk_calibration.json`; `region="us"` gives the raw output. Both raw values are always returned.

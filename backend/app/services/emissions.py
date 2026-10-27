@@ -138,6 +138,7 @@ class FootprintInputs:
     diet: str = "omnivore"
     meat_level: str = "medium"
     include_rf: bool = True                # radiative forcing on flights
+    uk_calibrated: bool = True             # home energy came from predict_home(region="uk")
     upstream: bool = True                  # well-to-tank and grid losses
 
 
@@ -171,7 +172,9 @@ def monthly_footprint(x: FootprintInputs) -> dict:
         "factor_set": FACTOR_SET,
         "assumptions": [
             f"Home energy is divided by household size ({hh}) to give a personal share.",
-            "Home electricity and fuel use are model estimates trained on US household surveys, not UK meter readings.",
+            ("Home electricity and fuel use are model estimates trained on US household surveys, scaled to typical UK use with one factor per fuel (eval/uk_validation); they are not meter readings."
+             if x.uk_calibrated else
+             "Home electricity and fuel use are model estimates trained on US household surveys and NOT adjusted for the UK, so they are probably too high for UK homes."),
             "Fuel energy is attributed to the main heating fuel using gross calorific value factors.",
             ("Upstream (well-to-tank and grid losses) is included and shown separately."
              if x.upstream else "Upstream emissions are excluded."),

@@ -10,3 +10,4 @@ xgboost
 shap
 joblib
 openpyxl
+psutil

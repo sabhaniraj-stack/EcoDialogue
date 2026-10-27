@@ -87,3 +87,10 @@ def test_every_factor_row_has_a_source():
     assert df["value"].notna().all() and (df["value"] >= 0).all()
     assert (df["source"].str.startswith("DESNZ") | df["source"].str.startswith("Scarborough")).all()
     assert df[df.category != "diet"]["desnz_id"].notna().all()
+
+
+def test_assumption_text_reflects_uk_calibration_flag():
+    on = em.monthly_footprint(em.FootprintInputs(5000, 10000, uk_calibrated=True))["assumptions"]
+    off = em.monthly_footprint(em.FootprintInputs(5000, 10000, uk_calibrated=False))["assumptions"]
+    assert any("scaled to typical UK use" in a for a in on)
+    assert any("NOT adjusted for the UK" in a for a in off)

@@ -9,3 +9,5 @@ Run from the repo root.
 - `download_real_data.py` downloads RECS 2020 and NHTS 2022 (public) into `data/raw/`
 - `train_real_models.py` trains and compares the three real-data models (about 15 minutes), saves `models/model_a/<task>.joblib` and `eval/study_a/real/results.*`
 - `build_emission_factors.py` extracts the curated factors from the DESNZ 2026 spreadsheet into `backend/app/data/emission_factors.csv` (needs `data/raw/desnz2026_flat.xlsx`)
+- `benchmark.py --step "label"` measures accuracy, speed, weight, features, memory, tests and code size and appends to `eval/benchmarks/history.jsonl`. Run after every step.
+- `uk_validation.py` estimates the UK calibration factors and runs the independent checks; writes `backend/app/data/uk_calibration.json` and `eval/uk_validation/results.md`

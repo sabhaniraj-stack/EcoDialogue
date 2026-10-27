@@ -1,0 +1,178 @@
+{
+  "declared_method": "see script docstring",
+  "sources": {
+    "fit": "DESNZ Subnational electricity and gas consumption summary report 2024 (GB median domestic use)",
+    "independent": "Ofgem TDCV 2026 medium; DESNZ GB mean; DESNZ share of meters in a band"
+  },
+  "uk_reference": {
+    "electricity": {
+      "median": 2471.0,
+      "mean": 3323.0,
+      "ofgem_medium": 2500.0,
+      "band": [
+        500.0,
+        4000.0
+      ],
+      "band_share": 0.7
+    },
+    "other_fuel": {
+      "median": 9859.0,
+      "mean": 11359.0,
+      "ofgem_medium": 9500.0,
+      "band": [
+        3000.0,
+        15000.0
+      ],
+      "band_share": 0.69
+    }
+  },
+  "electricity": {
+    "n_proxy_homes": 345,
+    "n_proxy_test_homes": 71,
+    "recs_actual_median": 4604,
+    "recs_actual_mean": 5180,
+    "model_median_on_proxy": 5042,
+    "model_vs_actual_median_ratio_heldout": 1.046,
+    "factor": 0.5367,
+    "factor_95ci": [
+      0.493,
+      0.5919
+    ],
+    "calibrated_median": 2706,
+    "calibrated_mean": 2815,
+    "independent_checks": {
+      "ofgem_medium_kwh": 2500.0,
+      "calibrated_median_vs_ofgem_pct": 8.2,
+      "desnz_gb_mean_kwh": 3323.0,
+      "calibrated_mean_vs_desnz_mean_pct": -15.3,
+      "share_in_uk_band": 0.826,
+      "uk_share_in_band": 0.7,
+      "band_kwh": [
+        500.0,
+        4000.0
+      ]
+    },
+    "held_out_proxy_calibrated_median": 2503,
+    "sensitivity": {
+      "primary (Marine+Cold, gas, no AC, 500-2000 sq ft)": {
+        "n": 345,
+        "factor": 0.5367
+      },
+      "Marine only": {
+        "n": 122,
+        "factor": 0.51
+      },
+      "Marine+Cold+Mixed-Humid": {
+        "n": 401,
+        "factor": 0.5137
+      },
+      "smaller homes 600-1400 sq ft": {
+        "n": 181,
+        "factor": 0.7255
+      },
+      "allow air conditioning": {
+        "n": 2294,
+        "factor": 0.4
+      },
+      "all climates": {
+        "n": 548,
+        "factor": 0.5169
+      }
+    },
+    "sensitivity_range": [
+      0.4,
+      0.7255
+    ]
+  },
+  "other_fuel": {
+    "n_proxy_homes": 345,
+    "n_proxy_test_homes": 71,
+    "recs_actual_median": 16331,
+    "recs_actual_mean": 17397,
+    "model_median_on_proxy": 17133,
+    "model_vs_actual_median_ratio_heldout": 1.186,
+    "factor": 0.6037,
+    "factor_95ci": [
+      0.5749,
+      0.6655
+    ],
+    "calibrated_median": 10343,
+    "calibrated_mean": 10561,
+    "independent_checks": {
+      "ofgem_medium_kwh": 9500.0,
+      "calibrated_median_vs_ofgem_pct": 8.9,
+      "desnz_gb_mean_kwh": 11359.0,
+      "calibrated_mean_vs_desnz_mean_pct": -7.0,
+      "share_in_uk_band": 0.899,
+      "uk_share_in_band": 0.69,
+      "band_kwh": [
+        3000.0,
+        15000.0
+      ]
+    },
+    "held_out_proxy_calibrated_median": 10423,
+    "sensitivity": {
+      "primary (Marine+Cold, gas, no AC, 500-2000 sq ft)": {
+        "n": 345,
+        "factor": 0.6037
+      },
+      "Marine only": {
+        "n": 122,
+        "factor": 0.7592
+      },
+      "Marine+Cold+Mixed-Humid": {
+        "n": 401,
+        "factor": 0.619
+      },
+      "smaller homes 600-1400 sq ft": {
+        "n": 181,
+        "factor": 0.7715
+      },
+      "allow air conditioning": {
+        "n": 2294,
+        "factor": 0.5559
+      },
+      "all climates": {
+        "n": 548,
+        "factor": 0.6035
+      }
+    },
+    "sensitivity_range": [
+      0.5559,
+      0.7715
+    ]
+  },
+  "factors": {
+    "electricity": 0.5367,
+    "other_fuel": 0.6037
+  },
+  "summary": {
+    "electricity": {
+      "factor": 0.5367,
+      "ci": [
+        0.493,
+        0.5919
+      ],
+      "n": 345,
+      "ofgem_gap_pct": 8.2,
+      "mean_gap_pct": -15.3
+    },
+    "other_fuel": {
+      "factor": 0.6037,
+      "ci": [
+        0.5749,
+        0.6655
+      ],
+      "n": 345,
+      "ofgem_gap_pct": 8.9,
+      "mean_gap_pct": -7.0
+    }
+  },
+  "limits": [
+    "One multiplicative factor per fuel corrects the typical LEVEL only; it cannot fix UK-specific differences in how use changes with house size, insulation or occupancy.",
+    "The proxy sample is chosen by rules; the sensitivity range shows how much that choice matters.",
+    "The other-fuel factor comes from gas-heated homes and is also applied to LPG and oil, which is an approximation.",
+    "UK reference values are medians over all GB meters; electrically heated UK homes use more electricity than the calibrated typical home.",
+    "No UK household-level data is used, so the spread around the typical home is not validated beyond the band-share check."
+  ]
+}

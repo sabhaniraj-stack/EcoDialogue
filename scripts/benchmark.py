@@ -1,0 +1,238 @@
+"""Measure the whole system at one step: accuracy, speed, size, features, memory, tests, code.
+
+    python scripts/benchmark.py --step "short label for this step" [--skip-tests]
+
+Appends one record to eval/benchmarks/history.jsonl and rewrites eval/benchmarks/latest.md with
+the new numbers and the change since the previous record. Run it after every step so progress
+and regressions are visible. Timings depend on this machine; compare records from the same machine.
+"""
+import argparse
+import json
+import platform
+import re
+import statistics
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import joblib
+import numpy as np
+import psutil
+import sklearn
+import xgboost
+from sklearn.metrics import mean_absolute_error, mean_squared_error, median_absolute_error, r2_score
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+from app.ml import real_data as rd  # noqa: E402
+from app.services import emissions as em, predictor  # noqa: E402
+
+BENCH = ROOT / "eval/benchmarks"
+HISTORY = BENCH / "history.jsonl"
+N_SINGLE = 300      # single-row predictions timed
+N_BATCH = 2000      # rows in the batch-throughput test
+N_CALC = 5000       # calculator calls timed
+
+
+def pct(xs, p):
+    return float(np.percentile(xs, p))
+
+
+def timeit_ms(fn, n, warmup=20):
+    for _ in range(warmup):
+        fn()
+    t = []
+    for _ in range(n):
+        t0 = time.perf_counter()
+        fn()
+        t.append((time.perf_counter() - t0) * 1000)
+    return {"p50_ms": round(pct(t, 50), 3), "p95_ms": round(pct(t, 95), 3), "p99_ms": round(pct(t, 99), 3),
+            "mean_ms": round(statistics.fmean(t), 3), "n": n}
+
+
+def model_complexity(inner):
+    """Size of the fitted model itself (not the encoder)."""
+    name = type(inner).__name__
+    out = {"type": name}
+    if name == "XGBRegressor":
+        b = inner.get_booster()
+        dump = b.get_dump()
+        out.update(trees=len(dump), nodes=int(sum(d.count("\n") for d in dump)),
+                   max_depth=inner.get_params()["max_depth"])
+    elif name == "RandomForestRegressor":
+        out.update(trees=len(inner.estimators_), nodes=int(sum(e.tree_.node_count for e in inner.estimators_)))
+    elif name == "Ridge":
+        out.update(coefficients=int(inner.coef_.size))
+    return out
+
+
+def bench_model(task_name, results_json):
+    task = rd.TASKS[task_name]
+    path = predictor.MODEL_DIR / f"{task_name}.joblib"
+    proc = psutil.Process()
+    rss0 = proc.memory_info().rss
+    t0 = time.perf_counter()
+    bundle = joblib.load(path)
+    load_ms = (time.perf_counter() - t0) * 1000
+    rss_mb = (proc.memory_info().rss - rss0) / 1e6
+    pipe = bundle["pipeline"]
+
+    df = rd.load_task(task_name)
+    X = rd.to_features(df, task)
+    split = json.loads((ROOT / f"data/processed/real_split_{task_name}.json").read_text())
+    Xte, yte = X.iloc[split["test"]], df[task.target].iloc[split["test"]]
+
+    t0 = time.perf_counter()
+    pred = pipe.predict(Xte)
+    batch_s = time.perf_counter() - t0
+    acc = {"MAE": round(float(mean_absolute_error(yte, pred)), 1), "MedAE": round(float(median_absolute_error(yte, pred)), 1),
+           "RMSE": round(float(np.sqrt(mean_squared_error(yte, pred))), 1), "R2": round(float(r2_score(yte, pred)), 4)}
+    ref = results_json[task_name]["models"][bundle["model_name"]]["test"]
+    reproduces = all(abs(acc[k] - ref[k]) <= (0.15 if k != "R2" else 0.0005) for k in ("MAE", "RMSE", "R2"))
+
+    profile = {c: (None if X.iloc[0][c] != X.iloc[0][c] else X.iloc[0][c]) for c in bundle["categorical"] + bundle["numeric"]}
+    single = timeit_ms(lambda: predictor.predict(task_name, profile), N_SINGLE)
+    big = X.sample(N_BATCH, replace=True, random_state=0)
+    t0 = time.perf_counter()
+    pipe.predict(big)
+    thr = N_BATCH / (time.perf_counter() - t0)
+    n_enc = len(pipe.named_steps["prep"].get_feature_names_out())
+    return {
+        "model": bundle["model_name"], "unit": bundle["unit"],
+        "test_accuracy": acc, "reproduces_saved_results": bool(reproduces),
+        "weight_mb": round(path.stat().st_size / 1e6, 3),
+        "input_features": len(bundle["categorical"]) + len(bundle["numeric"]),
+        "encoded_features": int(n_enc),
+        "complexity": model_complexity(pipe.named_steps["model"]),
+        "load_ms": round(load_ms, 1), "load_rss_mb": round(rss_mb, 1),
+        "single_row": single, "batch_rows_per_s": round(thr),
+        "batch_test_rows": len(Xte), "batch_test_s": round(batch_s, 4),
+        "train_seconds_best_model": results_json[task_name]["models"][bundle["model_name"]]["fit_seconds"],
+        "n_train": results_json[task_name]["n_train"], "n_test": results_json[task_name]["n_test"],
+    }
+
+
+def bench_calculator():
+    x = em.FootprintInputs(8000, 12000, "natural_gas", 2, car_miles_year=6000, car_fuel="petrol",
+                           flights_km_year={"short": 2000, "long": 5000}, transit_km_year={"rail": 1000, "bus_local": 500},
+                           waste_kg_week=6, diet="omnivore")
+    em.factors()
+    calc = timeit_ms(lambda: em.monthly_footprint(x), N_CALC, warmup=100)
+    home = {"TYPEHUQ": "3", "FUELHEAT": "1", "BA_climate": "Marine", "NHSLDMEM": 2, "TOTSQFT_EN": 1000}
+
+    def e2e():
+        h = predictor.predict_home(home)
+        em.monthly_footprint(em.FootprintInputs(h["electricity_kwh_year"], h["other_fuel_kwh_year"], "natural_gas", 2))
+
+    return {"calculator": calc, "end_to_end_home_to_footprint": timeit_ms(e2e, 100, warmup=5),
+            "factors": len(em.factors())}
+
+
+def repo_stats():
+    py = [p for d in ("backend", "scripts") for p in (ROOT / d).rglob("*.py") if ".venv" not in p.parts]
+    tests = [p for p in py if p.name.startswith("test_")]
+
+    def loc(ps):
+        return sum(1 for p in ps for line in p.read_text(encoding="utf-8").splitlines() if line.strip())
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+    return {"python_files": len(py), "code_lines": loc([p for p in py if p not in tests]), "test_lines": loc(tests),
+            "commit": git("rev-parse", "--short", "HEAD"), "dirty": bool(git("status", "--porcelain")),
+            "readmes": sum(1 for p in ROOT.rglob("README.md") if ".venv" not in p.parts)}
+
+
+def run_tests():
+    t0 = time.perf_counter()
+    r = subprocess.run([sys.executable, "-m", "pytest", "backend/tests", "-q", "-p", "no:cacheprovider"], cwd=ROOT,
+                       capture_output=True, text=True)
+    last = [l for l in r.stdout.splitlines() if " passed" in l or " failed" in l]
+    m_pass, m_fail = re.search(r"(\d+) passed", last[-1] if last else ""), re.search(r"(\d+) failed", last[-1] if last else "")
+    return {"passed": int(m_pass.group(1)) if m_pass else 0, "failed": int(m_fail.group(1)) if m_fail else 0,
+            "seconds": round(time.perf_counter() - t0, 1)}
+
+
+def flat(rec):
+    """Key numbers for the change-vs-previous table."""
+    f = {}
+    for t, m in rec["models"].items():
+        f[f"{t} test MAE"] = m["test_accuracy"]["MAE"]
+        f[f"{t} test R2"] = m["test_accuracy"]["R2"]
+        f[f"{t} weight MB"] = m["weight_mb"]
+        f[f"{t} single-row p50 ms"] = m["single_row"]["p50_ms"]
+        f[f"{t} batch rows/s"] = m["batch_rows_per_s"]
+    f["calculator p50 ms"] = rec["speed"]["calculator"]["p50_ms"]
+    f["home->footprint p50 ms"] = rec["speed"]["end_to_end_home_to_footprint"]["p50_ms"]
+    f["emission factors"] = rec["speed"]["factors"]
+    f["tests passed"] = rec["tests"]["passed"] if rec["tests"] else None
+    f["code lines"] = rec["repo"]["code_lines"]
+    f["test lines"] = rec["repo"]["test_lines"]
+    return f
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--step", required=True)
+    ap.add_argument("--skip-tests", action="store_true")
+    a = ap.parse_args()
+
+    results_json = json.loads((ROOT / "eval/study_a/real/results.json").read_text())
+    rec = {
+        "step": a.step, "time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "machine": {"os": platform.platform(), "cpu_threads": psutil.cpu_count(), "ram_gb": round(psutil.virtual_memory().total / 1e9, 1),
+                    "python": platform.python_version(), "sklearn": sklearn.__version__, "xgboost": xgboost.__version__},
+        "models": {t: bench_model(t, results_json) for t in rd.TASKS},
+        "speed": bench_calculator(),
+        "tests": None if a.skip_tests else run_tests(),
+        "repo": repo_stats(),
+    }
+    cal = ROOT / "backend/app/data/uk_calibration.json"
+    if cal.exists():
+        rec["uk_calibration"] = json.loads(cal.read_text())["summary"]
+    BENCH.mkdir(parents=True, exist_ok=True)
+    prev = None
+    if HISTORY.exists():
+        lines = [l for l in HISTORY.read_text(encoding="utf-8").splitlines() if l.strip()]
+        prev = json.loads(lines[-1]) if lines else None
+    with HISTORY.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec) + "\n")
+
+    L = [f"# Benchmark: {rec['step']}", "", f"{rec['time_utc']} UTC, commit {rec['repo']['commit']}{' (uncommitted changes)' if rec['repo']['dirty'] else ''}.",
+         f"Machine: {rec['machine']['os']}, {rec['machine']['cpu_threads']} threads, {rec['machine']['ram_gb']} GB RAM, Python {rec['machine']['python']}, scikit-learn {rec['machine']['sklearn']}, XGBoost {rec['machine']['xgboost']}.",
+         "Timings are for this machine; compare records from the same machine only.", "",
+         "## Models (held-out test split, recomputed from the saved files)", "",
+         "| Model | Algorithm | Test MAE | Test R2 | Reproduces saved results | Weight (MB) | Inputs | Encoded features | Trees / nodes | Load (ms) | Single-row p50 / p95 (ms) | Batch (rows/s) | Train time (s) |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for t, m in rec["models"].items():
+        c = m["complexity"]
+        size = f"{c.get('trees', '-')} / {c.get('nodes', '-')}"
+        L.append(f"| {t} | {m['model']} | {m['test_accuracy']['MAE']} | {m['test_accuracy']['R2']} | {'yes' if m['reproduces_saved_results'] else '**NO**'} | "
+                 f"{m['weight_mb']} | {m['input_features']} | {m['encoded_features']} | {size} | {m['load_ms']} | "
+                 f"{m['single_row']['p50_ms']} / {m['single_row']['p95_ms']} | {m['batch_rows_per_s']:,} | {m['train_seconds_best_model']} |")
+    s = rec["speed"]
+    L += ["", "## Calculator and pipeline speed", "",
+          f"- CO2 calculator ({s['factors']} factors loaded): p50 {s['calculator']['p50_ms']} ms, p95 {s['calculator']['p95_ms']} ms, p99 {s['calculator']['p99_ms']} ms over {s['calculator']['n']} calls",
+          f"- Home survey answers -> predicted kWh -> footprint: p50 {s['end_to_end_home_to_footprint']['p50_ms']} ms, p95 {s['end_to_end_home_to_footprint']['p95_ms']} ms"]
+    if rec["tests"]:
+        L.append(f"- Tests: {rec['tests']['passed']} passed, {rec['tests']['failed']} failed in {rec['tests']['seconds']} s")
+    r = rec["repo"]
+    L.append(f"- Code: {r['python_files']} Python files, {r['code_lines']} code lines, {r['test_lines']} test lines, {r['readmes']} READMEs")
+    if "uk_calibration" in rec:
+        L += ["", "## UK calibration", "", "```", json.dumps(rec["uk_calibration"], indent=1), "```"]
+    if prev:
+        old, new = flat(prev), flat(rec)
+        rows = [(k, old.get(k), new[k]) for k in new if k in old and old[k] != new[k]]
+        L += ["", f"## Change since previous record ({prev['step']})", ""]
+        if rows:
+            L += ["| Metric | Before | Now |", "|---|---|---|"] + [f"| {k} | {o} | {n} |" for k, o, n in rows]
+        else:
+            L.append("No change in any tracked number.")
+    (BENCH / "latest.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
