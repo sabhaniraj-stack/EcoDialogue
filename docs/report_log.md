@@ -121,3 +121,7 @@ Stages of one /confirm: models and footprint 30.4 ms, SHAP drivers 51.1, scenari
 **Not measured (needs a DeepSeek key).** Real LLM latency, token cost, extraction accuracy (Study B), first-reply advice failure rate (Study C part 2), model version reported by the API. The client follows DeepSeek's OpenAI-style chat API but has never called the live service, and the model id is configuration (`DEEPSEEK_MODEL`).
 
 **Limits.** Sessions are lost on restart. The 12 Study B descriptions were written by the developer, so they match the schema's vocabulary more closely than real users will: extend and vary them. The form baseline is not automated.
+
+## D2 found: US EPA fuel economy data (2026-10-27)
+
+The proposal's D2 ("EV vs ICE Vehicle Specs 2015 to 2026", source to be documented) could not be found by title. Its figures match the public US EPA fuel economy file (fueleconomy.gov) filtered to model years 2015 to 2026: 63 makes (exact), 15,455 vehicles (proposal 15,301), 3,098 model names (proposal 3,079), EV tailpipe CO2 zero for all 1,373 EVs, CO2 vs 1/MPG correlation 0.9976 for plain petrol cars (proposal 0.998), and the 33.7 kWh per gallon-equivalent method within 0.6% of the EPA's own electricity figure. Identified as a near match, not a proven identical copy. Full audit: `docs/data_audit_d2.md`. Model B and the vehicle engine are now unblocked.
