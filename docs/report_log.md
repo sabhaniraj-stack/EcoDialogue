@@ -63,3 +63,31 @@ Other: SHAP explainers take 175 ms to build once (cold start); result object 9.5
 - Top electricity drivers for this home: no air conditioning, gas heating, house type, gas water heating, floor area (all lowering use compared with a typical US survey home).
 
 **Limits.** SHAP shows what the model learned from US survey homes, not cause and effect. The home-energy models explain only part of the variation (R2 0.52 and 0.69), so scenario effects from model reruns are approximate. The first call after start-up is slow (about 2 s including library imports and the SHAP build).
+
+## Step C: advice writer, LLM wrapper, number checker (2026-10-27)
+
+**What.** `services/explainer.py`: `build_display` (every number the advice may quote, rounded once in code), `explain_template` (deterministic advice), `explain` (LLM wrapper: shows the LLM only `llm_view`, checks its text, retries up to 2 times with feedback naming the wrong numbers, falls back to the template, never crashes if the LLM fails, records every attempt). `services/faithfulness.py`: the number check.
+
+**Why.** Contribution C3. The proposal's argument: language models make arithmetic mistakes (Kadlcik et al. 2023) and Explingo checks narratives with a second LLM; here a program checks every number against the result the writer was given.
+
+**The rule.** Every number in the text must match a number in the result (numeric values and numbers written inside its text such as "2026" or "12 times"), within rounding: exact to the digits written, or for round numbers of 100 or more (such as 2,700) within half the last place and 2% of the value. Spelled-out numbers ("two", "half") are rejected unless the same word is in the result's own text. Chemical names (CO2e, m2), ordinals (1st) and the idiom "double-check" are ignored.
+
+**Bug found by a property test.** The template's own sentence "please double-check them" was rejected because "double" is a number word (a false positive on faithful text, found on 30 random households). Fixed by treating "double-check" as an idiom; now 0 of 60 faithful texts are rejected.
+
+**Measurements.**
+| Item | Value |
+|---|---|
+| Template advice | 171 words, 17 numbers, pool of 29 valid numbers |
+| What the LLM would see | 3.0 KB of JSON |
+| Build display numbers | p50 0.014 ms |
+| Write template advice | p50 0.008 ms |
+| Extract valid numbers | p50 0.143 ms |
+| Number check | p50 0.128 ms |
+| Whole `explain` with a fake LLM | p50 0.31 ms |
+| Tests | 102 -> 127 passed |
+| Code | 2,130 -> 2,452 lines |
+Run-to-run noise on timings, measured by repeating the benchmark with no code change: about 5% (batch throughput up to 15%).
+
+**Checker evaluation** (`eval/study_c`, injected errors, 60 households, 17 numbers per text): faithful text never rejected (0 of 60); invented sentences and number words caught 100%; random wrong numbers 99.7%; 1% to 20% nudges 90 to 94%; decimal slips 82%; **swapping two valid numbers 0%**. Legitimate rounding to the nearest ten was rejected 58% of the time under the strict 2% rule and 0% under a 5% cap (detection unchanged). The headline rule was declared before the run and is not changed because of the result; the 5% cap is reported as a variant and recommended as the next default (a post hoc choice, to be flagged).
+
+**Limits for the write-up.** Numerical consistency only: it does not judge whether advice is sensible. It cannot detect swapped valid numbers; the template binds numbers to claims, so only an LLM writer can swap them. Detection of a wrong number depends on the pool size (about 29 numbers). The real LLM's first-reply failure rate is not measured yet (needs the DeepSeek key).

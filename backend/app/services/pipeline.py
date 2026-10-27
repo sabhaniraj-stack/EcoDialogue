@@ -6,7 +6,7 @@ import time
 from contextlib import contextmanager
 
 from app.schema import ExtractedProfile
-from app.services import emissions as em, feature_builder as fb, predictor, scenario_engine as se, validator
+from app.services import emissions as em, explainer, feature_builder as fb, predictor, scenario_engine as se, validator
 
 
 @contextmanager
@@ -55,8 +55,7 @@ def analyse(profile: ExtractedProfile, region: str = "uk", with_scenarios: bool 
             everything = se.run_scenarios(profile, fp, region, cache)
     top = [s for s in everything if s["saving_kg_co2e_month"] >= se.MIN_SAVING_KG][:max_scenarios]
     smaller = [s for s in everything if s not in top]   # savings below the cut-off or beyond the top list
-    t["total"] = round((time.perf_counter() - t0) * 1000, 3)
-    return {
+    out = {
         "footprint": fp,
         "home_energy": home,
         "drivers": drivers,
@@ -70,3 +69,7 @@ def analyse(profile: ExtractedProfile, region: str = "uk", with_scenarios: bool 
                      "models": {k: predictor.load(k)["model_name"] for k in predictor.TASKS},
                      "uk_calibration_factors": predictor.uk_factors() if region == "uk" else None},
     }
+    with stage(t, "display"):
+        out["display"] = explainer.build_display(out)
+    t["total"] = round((time.perf_counter() - t0) * 1000, 3)
+    return out

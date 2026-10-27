@@ -186,6 +186,33 @@ def bench_pipeline(n_runs=40):
     }
 
 
+def bench_advice():
+    """Advice writing and the number check, on the same household as bench_pipeline."""
+    from app import schema
+    from app.services import explainer, faithfulness as fa, pipeline
+
+    prof = schema.ExtractedProfile(
+        home_type="semi-detached or terraced house", floor_area_m2=95, household_size=2, bedrooms=3, main_heating_fuel="mains gas",
+        water_heating_fuel="mains gas", has_air_conditioning=False, tvs=2, fridges=1, washer_loads_per_week=4, number_of_windows=9,
+        owns_car=True, car_fuel="petrol", car_distance_per_year=5000, distance_unit="miles", domestic_return_flights=0,
+        short_haul_return_flights=1, long_haul_return_flights=1, diet="omnivore")
+    r = pipeline.analyse(prof)
+    view = explainer.llm_view(r)
+    allowed = fa.allowed_numbers(view)
+    text = explainer.explain_template(r)
+    good = lambda messages: text  # noqa: E731  a fake LLM that answers instantly and correctly
+    return {
+        "build_display": timeit_ms(lambda: explainer.build_display(r), 2000, 50),
+        "template_write": timeit_ms(lambda: explainer.explain_template(r), 2000, 50),
+        "allowed_numbers_extract": timeit_ms(lambda: fa.allowed_numbers(view), 1000, 20),
+        "number_check": timeit_ms(lambda: fa.check(text, view, allowed), 2000, 50),
+        "explain_with_fake_llm": timeit_ms(lambda: explainer.explain(r, good), 500, 20),
+        "explain_template_only": timeit_ms(lambda: explainer.explain(r, None), 500, 20),
+        "text_words": len(text.split()), "numbers_in_text": fa.check(text, view, allowed).n_numbers,
+        "allowed_pool": len(allowed[0]), "llm_view_kb": round(len(json.dumps(view).encode()) / 1024, 2),
+    }
+
+
 def repo_stats():
     py = [p for d in ("backend", "scripts") for p in (ROOT / d).rglob("*.py") if ".venv" not in p.parts]
     tests = [p for p in py if p.name.startswith("test_")]
@@ -237,6 +264,11 @@ def flat(rec):
         f["cold SHAP build ms"] = pl["cold_shap_explainer_build_ms"]
         f["scenarios defined"] = pl["scenarios_defined"]
         f["result object KB"] = pl["result_object_kb"]
+    ad = rec.get("advice")
+    if ad:
+        f["template write p50 ms"] = ad["template_write"]["p50_ms"]
+        f["number check p50 ms"] = ad["number_check"]["p50_ms"]
+        f["advice words"] = ad["text_words"]
     f["tests passed"] = rec["tests"]["passed"] if rec["tests"] else None
     f["code lines"] = rec["repo"]["code_lines"]
     f["test lines"] = rec["repo"]["test_lines"]
@@ -258,6 +290,7 @@ def main():
         "speed": bench_calculator(),
         "chat_layer": bench_chat_layer(),
         "pipeline": bench_pipeline(),
+        "advice": bench_advice(),
         "tests": None if a.skip_tests else run_tests(),
         "repo": repo_stats(),
     }
@@ -305,6 +338,15 @@ def main():
               "", "| Stage | p50 (ms) | p95 (ms) | max (ms) |", "|---|---|---|---|"]
         L += [f"| {k} | {v['p50_ms']} | {v['p95_ms']} | {v['max_ms']} |" for k, v in pl["stages"].items()]
         L.append(f"| SHAP explanation alone | {pl['shap_explain_home']['p50_ms']} | {pl['shap_explain_home']['p95_ms']} | - |")
+        L.append("")
+    ad = rec.get("advice")
+    if ad:
+        L += ["", "## Advice writing and the number check", "",
+              f"- Template advice: {ad['text_words']} words, {ad['numbers_in_text']} numbers, checked against a pool of {ad['allowed_pool']} valid numbers; the LLM would be shown {ad['llm_view_kb']} KB of JSON",
+              "", "| Stage | p50 (ms) | p95 (ms) | p99 (ms) |", "|---|---|---|---|"]
+        for k in ("build_display", "template_write", "allowed_numbers_extract", "number_check", "explain_with_fake_llm", "explain_template_only"):
+            v = ad[k]
+            L.append(f"| {k} | {v['p50_ms']} | {v['p95_ms']} | {v['p99_ms']} |")
         L.append("")
     if rec["tests"]:
         L.append(f"- Tests: {rec['tests']['passed']} passed, {rec['tests']['failed']} failed in {rec['tests']['seconds']} s")

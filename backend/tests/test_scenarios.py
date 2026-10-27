@@ -95,11 +95,11 @@ def test_cache_avoids_rerunning_models_for_calculator_scenarios(monkeypatch):
 
 def test_result_object_is_complete_and_json_serialisable(result):
     for key in ("footprint", "home_energy", "drivers", "scenarios", "scenarios_not_ranked", "warnings", "notes",
-                "assumed_optional_fields", "timings_ms", "versions"):
+                "assumed_optional_fields", "timings_ms", "versions", "display"):
         assert key in result
     json.dumps(result)
     t = result["timings_ms"]
-    assert set(t) == {"validate", "predict_and_footprint", "drivers_shap", "scenarios", "total"}
+    assert set(t) == {"validate", "predict_and_footprint", "drivers_shap", "scenarios", "display", "total"}
     assert t["total"] >= t["scenarios"] > 0
 
 

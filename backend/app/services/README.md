@@ -31,3 +31,7 @@ One module per pipeline step.
 ## Explanations and scenarios (done, tested)
 - `scenario_engine.py` `explain_home` (per-household SHAP drivers in kWh a year, grouped to original questions, additive, UK-scaled) and `run_scenarios` (13 scenarios: calculator, model rerun, assumption). Heat pump assumptions are constants at the top of the file.
 - `pipeline.py` `analyse(profile)` returns the verified result object with per-stage timings; `compute(...)` is the footprint for one profile with an optional home-prediction cache.
+
+## Advice (done, tested)
+- `explainer.py` `build_display`, `llm_view` (all the LLM may see), `explain_template`, `explain` (LLM with retry and template fallback, full attempt log)
+- `faithfulness.py` `check(text, result)`: every number must match the result; rule and idiom handling documented in the file. `ROUNDED_NUMBER_CAP` is 0.02.

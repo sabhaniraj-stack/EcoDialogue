@@ -7,3 +7,4 @@ Evaluation studies from the proposal. Results are logged to the `eval_runs` tabl
 - `study_c/` faithfulness and usability
 - `benchmarks/` speed, accuracy, size and feature counts measured at every step (`scripts/benchmark.py`)
 - `uk_validation/` UK calibration of the home-energy models
+- `study_c/` the number-check evaluation (injected errors) and what is still to do

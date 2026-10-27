@@ -1,0 +1,210 @@
+{
+  "n_households": 60,
+  "seed": 11,
+  "allowed_number_pool_per_text": {
+    "mean": 29,
+    "min": 26,
+    "max": 32
+  },
+  "headline_2pct": {
+    "cap": 0.02,
+    "check_ms_p50": 0.138,
+    "check_ms_p95": 0.315,
+    "numbers_per_text_mean": 17.1,
+    "false_positives": {
+      "faithful": {
+        "n": 60,
+        "flagged": 0,
+        "rate": 0.0,
+        "ci95": [
+          0,
+          0.06
+        ]
+      },
+      "legit_rounding": {
+        "n": 60,
+        "flagged": 35,
+        "rate": 0.583,
+        "ci95": [
+          0.457,
+          0.699
+        ]
+      }
+    },
+    "detection": {
+      "nudge_1pct": {
+        "n": 154,
+        "detected": 145,
+        "rate": 0.942,
+        "ci95": [
+          0.893,
+          0.969
+        ]
+      },
+      "nudge_5pct": {
+        "n": 273,
+        "detected": 256,
+        "rate": 0.938,
+        "ci95": [
+          0.903,
+          0.961
+        ]
+      },
+      "nudge_20pct": {
+        "n": 292,
+        "detected": 264,
+        "rate": 0.904,
+        "ci95": [
+          0.865,
+          0.933
+        ]
+      },
+      "decimal_slip": {
+        "n": 300,
+        "detected": 246,
+        "rate": 0.82,
+        "ci95": [
+          0.773,
+          0.859
+        ]
+      },
+      "random_number": {
+        "n": 300,
+        "detected": 299,
+        "rate": 0.997,
+        "ci95": [
+          0.981,
+          0.999
+        ]
+      },
+      "invented_sentence": {
+        "n": 60,
+        "detected": 60,
+        "rate": 1.0,
+        "ci95": [
+          0.94,
+          1.0
+        ]
+      },
+      "number_word": {
+        "n": 60,
+        "detected": 60,
+        "rate": 1.0,
+        "ci95": [
+          0.94,
+          1.0
+        ]
+      },
+      "swap_two_valid": {
+        "n": 300,
+        "detected": 0,
+        "rate": 0.0,
+        "ci95": [
+          0,
+          0.013
+        ]
+      }
+    }
+  },
+  "variant_5pct": {
+    "cap": 0.05,
+    "check_ms_p50": 0.134,
+    "check_ms_p95": 0.15,
+    "numbers_per_text_mean": 17.1,
+    "false_positives": {
+      "faithful": {
+        "n": 60,
+        "flagged": 0,
+        "rate": 0.0,
+        "ci95": [
+          0,
+          0.06
+        ]
+      },
+      "legit_rounding": {
+        "n": 60,
+        "flagged": 0,
+        "rate": 0.0,
+        "ci95": [
+          0,
+          0.06
+        ]
+      }
+    },
+    "detection": {
+      "nudge_1pct": {
+        "n": 154,
+        "detected": 145,
+        "rate": 0.942,
+        "ci95": [
+          0.893,
+          0.969
+        ]
+      },
+      "nudge_5pct": {
+        "n": 273,
+        "detected": 256,
+        "rate": 0.938,
+        "ci95": [
+          0.903,
+          0.961
+        ]
+      },
+      "nudge_20pct": {
+        "n": 292,
+        "detected": 264,
+        "rate": 0.904,
+        "ci95": [
+          0.865,
+          0.933
+        ]
+      },
+      "decimal_slip": {
+        "n": 300,
+        "detected": 243,
+        "rate": 0.81,
+        "ci95": [
+          0.762,
+          0.85
+        ]
+      },
+      "random_number": {
+        "n": 300,
+        "detected": 299,
+        "rate": 0.997,
+        "ci95": [
+          0.981,
+          0.999
+        ]
+      },
+      "invented_sentence": {
+        "n": 60,
+        "detected": 60,
+        "rate": 1.0,
+        "ci95": [
+          0.94,
+          1.0
+        ]
+      },
+      "number_word": {
+        "n": 60,
+        "detected": 60,
+        "rate": 1.0,
+        "ci95": [
+          0.94,
+          1.0
+        ]
+      },
+      "swap_two_valid": {
+        "n": 300,
+        "detected": 0,
+        "rate": 0.0,
+        "ci95": [
+          0,
+          0.013
+        ]
+      }
+    }
+  },
+  "run_seconds": 12.2
+}

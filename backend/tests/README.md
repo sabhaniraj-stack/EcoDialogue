@@ -13,3 +13,5 @@ pytest tests. Run from the repo root: `pytest backend/tests`.
 - `conftest.py` shared fixtures (a complete profile)
 - `test_chat_layer.py` schema registry, lenient LLM parsing, conditional required fields, follow-up order, every validator rule, unit conversions, survey code bands, all emitted codes checked against the official codebook, end-to-end to a footprint (91 tests in total pass)
 - `test_scenarios.py` SHAP additivity and grouping, UK scaling, plain-English labels, scenarios checked against hand calculation, heat pump assumptions, applicability rules, ranking, model-rerun cache, result object completeness (102 tests in total pass)
+- `profile_sampler.py` random plausible complete profiles (used by tests and the Study C run)
+- `test_advice.py` number matching rule, tokeniser, text numbers allowed, number words, template passes its own check on 30 random households, the LLM sees only the view, retry with feedback, persistent errors fall back, LLM failure does not crash (127 tests in total pass)
