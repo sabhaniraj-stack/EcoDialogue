@@ -16,7 +16,7 @@ def test_health():
 def test_confirm_rejects_incomplete_profile():
     r = client.post("/confirm", json={"session_id": "s", "profile": {"diet": "vegan"}})
     assert r.status_code == 422
-    assert "sex" in r.json()["detail"]["missing"]
+    assert "home_type" in r.json()["detail"]["missing"]
 
 
 def test_unimplemented_routes_say_so():

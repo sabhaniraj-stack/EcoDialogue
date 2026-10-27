@@ -130,6 +130,31 @@ def bench_calculator():
             "factors": len(em.factors())}
 
 
+def bench_chat_layer():
+    """Latency of each chat-layer stage and size of the question set / rule set."""
+    from app import schema
+    from app.services import feature_builder as fb, validator as val
+
+    full = dict(home_type="semi-detached or terraced house", floor_area_m2=95, household_size=2, bedrooms=3,
+                main_heating_fuel="mains gas", water_heating_fuel="mains gas", has_air_conditioning=False, tvs=2, fridges=1,
+                washer_loads_per_week=4, number_of_windows=9, owns_car=True, car_fuel="petrol", car_distance_per_year=5000,
+                distance_unit="miles", domestic_return_flights=0, short_haul_return_flights=1, long_haul_return_flights=0, diet="omnivore")
+    prof = schema.ExtractedProfile(**full)
+    messy = {**full, "main_heating_fuel": "nuclear", "tvs": 99, "made_up": 1}
+    home = {"electricity_kwh_year": 2500.0, "other_fuel_kwh_year": 8000.0}
+    rules = len(re.findall(r'add\("(?:error|warning)"', (ROOT / "backend/app/services/validator.py").read_text(encoding="utf-8")))
+    return {
+        "fields_total": len(schema.FIELDS), "fields_required": sum(f.required for f in schema.FIELDS),
+        "fields_optional": sum(not f.required for f in schema.FIELDS), "validator_rules": rules,
+        "profile_parse": timeit_ms(lambda: schema.ExtractedProfile(**full), 2000, 50),
+        "lenient_parse_3_bad_fields": timeit_ms(lambda: schema.ExtractedProfile.from_llm(messy), 1000, 50),
+        "validate": timeit_ms(lambda: val.validate(prof), 3000, 50),
+        "follow_up": timeit_ms(lambda: val.follow_up(prof), 3000, 50),
+        "to_home_profile": timeit_ms(lambda: fb.to_home_profile(prof), 3000, 50),
+        "to_footprint_inputs": timeit_ms(lambda: fb.to_footprint_inputs(prof, home), 3000, 50),
+    }
+
+
 def repo_stats():
     py = [p for d in ("backend", "scripts") for p in (ROOT / d).rglob("*.py") if ".venv" not in p.parts]
     tests = [p for p in py if p.name.startswith("test_")]
@@ -167,6 +192,12 @@ def flat(rec):
     f["calculator p50 ms"] = rec["speed"]["calculator"]["p50_ms"]
     f["home->footprint p50 ms"] = rec["speed"]["end_to_end_home_to_footprint"]["p50_ms"]
     f["emission factors"] = rec["speed"]["factors"]
+    cl = rec.get("chat_layer")
+    if cl:
+        for k in ("profile_parse", "validate", "to_home_profile", "to_footprint_inputs"):
+            f[f"chat {k} p50 ms"] = cl[k]["p50_ms"]
+        f["chat fields (required/total)"] = f"{cl['fields_required']}/{cl['fields_total']}"
+        f["validator rules"] = cl["validator_rules"]
     f["tests passed"] = rec["tests"]["passed"] if rec["tests"] else None
     f["code lines"] = rec["repo"]["code_lines"]
     f["test lines"] = rec["repo"]["test_lines"]
@@ -186,6 +217,7 @@ def main():
                     "python": platform.python_version(), "sklearn": sklearn.__version__, "xgboost": xgboost.__version__},
         "models": {t: bench_model(t, results_json) for t in rd.TASKS},
         "speed": bench_calculator(),
+        "chat_layer": bench_chat_layer(),
         "tests": None if a.skip_tests else run_tests(),
         "repo": repo_stats(),
     }
@@ -216,6 +248,15 @@ def main():
     L += ["", "## Calculator and pipeline speed", "",
           f"- CO2 calculator ({s['factors']} factors loaded): p50 {s['calculator']['p50_ms']} ms, p95 {s['calculator']['p95_ms']} ms, p99 {s['calculator']['p99_ms']} ms over {s['calculator']['n']} calls",
           f"- Home survey answers -> predicted kWh -> footprint: p50 {s['end_to_end_home_to_footprint']['p50_ms']} ms, p95 {s['end_to_end_home_to_footprint']['p95_ms']} ms"]
+    cl = rec.get("chat_layer")
+    if cl:
+        L += ["", "## Chat layer (schema, validator, feature builder)", "",
+              f"- {cl['fields_total']} questions ({cl['fields_required']} required, {cl['fields_optional']} optional), {cl['validator_rules']} cross-field validator rules",
+              "", "| Stage | p50 (ms) | p95 (ms) | p99 (ms) | calls |", "|---|---|---|---|---|"]
+        for k in ("profile_parse", "lenient_parse_3_bad_fields", "validate", "follow_up", "to_home_profile", "to_footprint_inputs"):
+            v = cl[k]
+            L.append(f"| {k} | {v['p50_ms']} | {v['p95_ms']} | {v['p99_ms']} | {v['n']} |")
+        L.append("")
     if rec["tests"]:
         L.append(f"- Tests: {rec['tests']['passed']} passed, {rec['tests']['failed']} failed in {rec['tests']['seconds']} s")
     r = rec["repo"]

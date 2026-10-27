@@ -23,3 +23,7 @@ One module per pipeline step.
 - Not modelled: shopping and goods, clothes, digital use, home construction and car manufacture, wood (biogenic), water.
 
 `predictor.predict_home(profile, region="uk")` scales the US-trained home-energy models to typical UK use with the factors in `data/uk_calibration.json`; `region="us"` gives the raw output. Both raw values are always returned.
+
+## Chat layer (done, tested)
+- `validator.py` 15 cross-field rules (`validate`), clearing of error fields (`apply_errors`), follow-up questions (`follow_up`, `optional_questions`), list of assumed values (`assumed_values`)
+- `feature_builder.py` answers -> survey codes (`to_home_profile`) and -> calculator inputs (`to_footprint_inputs`), with every assumption returned as a note; flight distance assumptions live here

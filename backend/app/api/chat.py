@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.schema import ExtractedProfile
+from app.schema import ExtractedProfile  # new real-data schema
 
 router = APIRouter()
 

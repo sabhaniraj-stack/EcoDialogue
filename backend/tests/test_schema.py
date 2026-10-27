@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.schema import D1_COLUMNS, ExtractedProfile  # noqa: E402
+from app.legacy.schema_d1 import D1_COLUMNS, ExtractedProfile  # noqa: E402
 
 D1 = Path(__file__).resolve().parents[2] / "data/raw/d1_carbon_emission.csv"
 
