@@ -73,3 +73,19 @@ def analyse(profile: ExtractedProfile, region: str = "uk", with_scenarios: bool 
         out["display"] = explainer.build_display(out)
     t["total"] = round((time.perf_counter() - t0) * 1000, 3)
     return out
+
+
+WARM_UP_ANSWERS = dict(
+    home_type="semi-detached or terraced house", floor_area_m2=95, household_size=2, bedrooms=3, main_heating_fuel="mains gas",
+    water_heating_fuel="mains gas", has_air_conditioning=False, tvs=2, fridges=1, washer_loads_per_week=4, number_of_windows=9,
+    owns_car=True, car_fuel="petrol", car_distance_per_year=5000, distance_unit="miles", domestic_return_flights=0,
+    short_haul_return_flights=1, long_haul_return_flights=0, diet="omnivore", has_dryer=True, insulation="poorly insulated",
+    day_thermostat_c=21)
+
+
+def warm_up() -> float:
+    """Load the models, build the SHAP explainers and run one full analysis, so the first real user does not wait for them.
+    Returns the time it took in milliseconds (also shown at GET /health)."""
+    t0 = time.perf_counter()
+    analyse(ExtractedProfile(**WARM_UP_ANSWERS))
+    return round((time.perf_counter() - t0) * 1000, 1)

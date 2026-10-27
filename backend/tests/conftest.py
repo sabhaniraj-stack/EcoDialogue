@@ -1,9 +1,11 @@
+import os
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ["ECODIALOGUE_PERSIST"] = "0"   # tests never write to the real Supabase project
 
 FULL = dict(
     home_type="semi-detached or terraced house", floor_area_m2=95, household_size=2, bedrooms=3,

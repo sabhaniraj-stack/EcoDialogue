@@ -1,0 +1,22 @@
+{
+ "session_id": "ae02c1d30bd44241ae9761e11ff867ef",
+ "applied": {
+  "car_fuel": "electric"
+ },
+ "rejected": {},
+ "baseline_kg_co2e_month": 582.33,
+ "new_kg_co2e_month": 468.36,
+ "change_kg_co2e_month": -113.97,
+ "breakdown": {
+  "home_electricity": 20.6,
+  "home_fuel": 66.56,
+  "car": 25.17,
+  "flights": 184.78,
+  "transit": 0.0,
+  "waste": 0.0,
+  "diet": 171.25
+ },
+ "timings_ms": {
+  "total": 30.96
+ }
+}

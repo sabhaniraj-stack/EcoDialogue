@@ -1,0 +1,223 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "runs": [
+    {
+      "viewport": "phone",
+      "scheme": "light",
+      "loadToFormMs": 1173,
+      "domContentLoadedMs": 466,
+      "loadMs": 466,
+      "firstContentfulPaintMs": 504,
+      "requests": 4,
+      "transferKB": 110,
+      "form": {
+        "label": "form",
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "confirmClickToResultsMs": 333,
+      "results": {
+        "label": "results",
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "resultText": {
+        "total": "582 kg CO2e per month",
+        "badge": "Every number checked against your result",
+        "scenarios": 8,
+        "canvases": 3
+      },
+      "pageMetrics": {
+        "jsHeapMB": 5.1,
+        "domNodes": 2018,
+        "layoutCount": 23,
+        "scriptMs": 126,
+        "taskMs": 283
+      },
+      "focusRing": {
+        "tag": "summary",
+        "outlineWidth": "3px",
+        "outlineStyle": "solid"
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": "phone",
+      "scheme": "dark",
+      "loadToFormMs": 752,
+      "domContentLoadedMs": 42,
+      "loadMs": 42,
+      "firstContentfulPaintMs": 88,
+      "requests": 4,
+      "transferKB": 9,
+      "form": {
+        "label": "form",
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "confirmClickToResultsMs": 469,
+      "results": {
+        "label": "results",
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "resultText": {
+        "total": "582 kg CO2e per month",
+        "badge": "Every number checked against your result",
+        "scenarios": 8,
+        "canvases": 3
+      },
+      "pageMetrics": {
+        "jsHeapMB": 5.1,
+        "domNodes": 2010,
+        "layoutCount": 21,
+        "scriptMs": 149,
+        "taskMs": 326
+      },
+      "focusRing": {
+        "tag": "summary",
+        "outlineWidth": "3px",
+        "outlineStyle": "solid"
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scheme": "light",
+      "loadToFormMs": 995,
+      "domContentLoadedMs": 38,
+      "loadMs": 39,
+      "firstContentfulPaintMs": 76,
+      "requests": 4,
+      "transferKB": 9,
+      "form": {
+        "label": "form",
+        "innerWidth": 1280,
+        "scrollWidth": 1280,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "confirmClickToResultsMs": 407,
+      "results": {
+        "label": "results",
+        "innerWidth": 1280,
+        "scrollWidth": 1280,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "resultText": {
+        "total": "582 kg CO2e per month",
+        "badge": "Every number checked against your result",
+        "scenarios": 8,
+        "canvases": 3
+      },
+      "pageMetrics": {
+        "jsHeapMB": 5.2,
+        "domNodes": 2034,
+        "layoutCount": 22,
+        "scriptMs": 147,
+        "taskMs": 335
+      },
+      "focusRing": {
+        "tag": "summary",
+        "outlineWidth": "3px",
+        "outlineStyle": "solid"
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scheme": "dark",
+      "loadToFormMs": 1000,
+      "domContentLoadedMs": 35,
+      "loadMs": 35,
+      "firstContentfulPaintMs": 68,
+      "requests": 4,
+      "transferKB": 9,
+      "form": {
+        "label": "form",
+        "innerWidth": 1280,
+        "scrollWidth": 1280,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "confirmClickToResultsMs": 321,
+      "results": {
+        "label": "results",
+        "innerWidth": 1280,
+        "scrollWidth": 1280,
+        "sidewaysScroll": false,
+        "wideElements": [],
+        "unlabeledControls": 0,
+        "emptyButtons": 0,
+        "canvasesWithoutName": 0,
+        "h1Count": 1,
+        "lang": "en"
+      },
+      "resultText": {
+        "total": "582 kg CO2e per month",
+        "badge": "Every number checked against your result",
+        "scenarios": 8,
+        "canvases": 3
+      },
+      "pageMetrics": {
+        "jsHeapMB": 5.1,
+        "domNodes": 2002,
+        "layoutCount": 20,
+        "scriptMs": 128,
+        "taskMs": 255
+      },
+      "focusRing": {
+        "tag": "summary",
+        "outlineWidth": "3px",
+        "outlineStyle": "solid"
+      },
+      "consoleErrors": []
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

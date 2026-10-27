@@ -1,0 +1,441 @@
+[
+ {
+  "field": "home_type",
+  "group": "home",
+  "required": true,
+  "question": "What type of home do you live in? (detached house, semi-detached or terraced house, flat in a block of 2 to 4, flat in a block of 5 or more, mobile home)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "detached house",
+   "semi-detached or terraced house",
+   "flat in a block of 2 to 4",
+   "flat in a block of 5 or more",
+   "mobile home"
+  ]
+ },
+ {
+  "field": "floor_area_m2",
+  "group": "home",
+  "required": true,
+  "question": "Roughly how big is your home in square metres (all heated or finished floor space)?",
+  "only_if": "",
+  "type": "number",
+  "min": 10,
+  "max": 1500
+ },
+ {
+  "field": "household_size",
+  "group": "home",
+  "required": true,
+  "question": "How many people live in your home (including you)?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 1,
+  "max": 15
+ },
+ {
+  "field": "bedrooms",
+  "group": "home",
+  "required": true,
+  "question": "How many bedrooms does your home have?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 15
+ },
+ {
+  "field": "main_heating_fuel",
+  "group": "home",
+  "required": true,
+  "question": "What is the main fuel for heating your home? (mains gas, electricity, LPG, heating oil, wood or pellets, other, or none)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "mains gas",
+   "electricity",
+   "LPG",
+   "heating oil",
+   "wood or pellets",
+   "other",
+   "none"
+  ]
+ },
+ {
+  "field": "water_heating_fuel",
+  "group": "home",
+  "required": true,
+  "question": "What heats your water? (mains gas, electricity, LPG, heating oil, wood, solar thermal, other)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "mains gas",
+   "electricity",
+   "LPG",
+   "heating oil",
+   "wood",
+   "solar thermal",
+   "other"
+  ]
+ },
+ {
+  "field": "has_air_conditioning",
+  "group": "home",
+  "required": true,
+  "question": "Do you use air conditioning at home? (yes or no)",
+  "only_if": "",
+  "type": "yes_no"
+ },
+ {
+  "field": "tvs",
+  "group": "home",
+  "required": true,
+  "question": "How many televisions do you use at home?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 20
+ },
+ {
+  "field": "fridges",
+  "group": "home",
+  "required": true,
+  "question": "How many fridges (including fridge-freezers) do you have?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 10
+ },
+ {
+  "field": "washer_loads_per_week",
+  "group": "home",
+  "required": true,
+  "question": "About how many washing machine loads do you run per week?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 40
+ },
+ {
+  "field": "number_of_windows",
+  "group": "home",
+  "required": true,
+  "question": "About how many windows does your home have?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 1,
+  "max": 150
+ },
+ {
+  "field": "year_built",
+  "group": "home",
+  "required": false,
+  "question": "Roughly what year was your home built?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 1600,
+  "max": 2027
+ },
+ {
+  "field": "tenure",
+  "group": "home",
+  "required": false,
+  "question": "Do you own or rent your home?",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "own",
+   "rent",
+   "other"
+  ]
+ },
+ {
+  "field": "oven_fuel",
+  "group": "home",
+  "required": false,
+  "question": "What fuel does your oven use? (mains gas, electricity, LPG, or none)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "mains gas",
+   "electricity",
+   "LPG",
+   "none"
+  ]
+ },
+ {
+  "field": "insulation",
+  "group": "home",
+  "required": false,
+  "question": "How well insulated is your home? (well, adequately, poorly, not insulated)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "well insulated",
+   "adequately insulated",
+   "poorly insulated",
+   "not insulated"
+  ]
+ },
+ {
+  "field": "draughtiness",
+  "group": "home",
+  "required": false,
+  "question": "How often is your home draughty? (all the time, most of the time, some of the time, never)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "all the time",
+   "most of the time",
+   "some of the time",
+   "never"
+  ]
+ },
+ {
+  "field": "area_type",
+  "group": "home",
+  "required": false,
+  "question": "Do you live in a city or large town, a small town or village, or a rural area?",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "city or large town",
+   "small town or village",
+   "rural"
+  ]
+ },
+ {
+  "field": "has_dishwasher",
+  "group": "home",
+  "required": false,
+  "question": "Do you have a dishwasher? (yes or no)",
+  "only_if": "",
+  "type": "yes_no"
+ },
+ {
+  "field": "has_dryer",
+  "group": "home",
+  "required": false,
+  "question": "Do you have a tumble dryer? (yes or no)",
+  "only_if": "",
+  "type": "yes_no"
+ },
+ {
+  "field": "has_solar_panels",
+  "group": "home",
+  "required": false,
+  "question": "Do you have solar panels? (yes or no)",
+  "only_if": "",
+  "type": "yes_no"
+ },
+ {
+  "field": "employment",
+  "group": "home",
+  "required": false,
+  "question": "What is your employment status? (full-time, part-time, retired, not employed)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "full-time",
+   "part-time",
+   "retired",
+   "not employed"
+  ]
+ },
+ {
+  "field": "day_thermostat_c",
+  "group": "home",
+  "required": false,
+  "question": "What temperature (in degrees Celsius) do you usually keep the home at in winter during the day?",
+  "only_if": "",
+  "type": "number",
+  "min": 5,
+  "max": 35
+ },
+ {
+  "field": "night_thermostat_c",
+  "group": "home",
+  "required": false,
+  "question": "And at night in winter, in degrees Celsius?",
+  "only_if": "",
+  "type": "number",
+  "min": 5,
+  "max": 35
+ },
+ {
+  "field": "desktop_computers",
+  "group": "home",
+  "required": false,
+  "question": "How many desktop computers do you use?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 15
+ },
+ {
+  "field": "respondent_age",
+  "group": "home",
+  "required": false,
+  "question": "What is your age?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 16,
+  "max": 110
+ },
+ {
+  "field": "owns_car",
+  "group": "transport",
+  "required": true,
+  "question": "Do you own or regularly use a car? (yes or no)",
+  "only_if": "",
+  "type": "yes_no"
+ },
+ {
+  "field": "car_fuel",
+  "group": "transport",
+  "required": true,
+  "question": "What fuel does your car use? (petrol, diesel, hybrid, plug-in hybrid, electric)",
+  "only_if": "owns_car",
+  "type": "choice",
+  "choices": [
+   "petrol",
+   "diesel",
+   "hybrid",
+   "plug-in hybrid",
+   "electric"
+  ]
+ },
+ {
+  "field": "car_distance_per_year",
+  "group": "transport",
+  "required": true,
+  "question": "About how far do you drive in a year, and is that in miles or km?",
+  "only_if": "owns_car",
+  "type": "number",
+  "min": 0,
+  "max": 200000
+ },
+ {
+  "field": "car_size",
+  "group": "transport",
+  "required": false,
+  "question": "Is your car small, medium or large?",
+  "only_if": "owns_car",
+  "type": "choice",
+  "choices": [
+   "small",
+   "medium",
+   "large",
+   "average"
+  ]
+ },
+ {
+  "field": "rail_distance_per_year",
+  "group": "transport",
+  "required": false,
+  "question": "About how far do you travel by train in a year?",
+  "only_if": "",
+  "type": "number",
+  "min": 0,
+  "max": 200000
+ },
+ {
+  "field": "bus_distance_per_year",
+  "group": "transport",
+  "required": false,
+  "question": "About how far do you travel by bus or coach in a year?",
+  "only_if": "",
+  "type": "number",
+  "min": 0,
+  "max": 200000
+ },
+ {
+  "field": "taxi_distance_per_year",
+  "group": "transport",
+  "required": false,
+  "question": "About how far do you travel by taxi in a year?",
+  "only_if": "",
+  "type": "number",
+  "min": 0,
+  "max": 200000
+ },
+ {
+  "field": "domestic_return_flights",
+  "group": "transport",
+  "required": true,
+  "question": "How many return flights within the UK do you take per year?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 60
+ },
+ {
+  "field": "short_haul_return_flights",
+  "group": "transport",
+  "required": true,
+  "question": "How many short-haul return flights (for example to Europe) do you take per year?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 60
+ },
+ {
+  "field": "long_haul_return_flights",
+  "group": "transport",
+  "required": true,
+  "question": "How many long-haul return flights (for example to North America or Asia) do you take per year?",
+  "only_if": "",
+  "type": "whole_number",
+  "min": 0,
+  "max": 60
+ },
+ {
+  "field": "diet",
+  "group": "lifestyle",
+  "required": true,
+  "question": "Which best describes your diet? (omnivore, pescatarian, vegetarian, vegan)",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "omnivore",
+   "pescatarian",
+   "vegetarian",
+   "vegan"
+  ]
+ },
+ {
+  "field": "meat_level",
+  "group": "lifestyle",
+  "required": false,
+  "question": "If you eat meat, is that high (100 g or more per day), medium (50 to 99 g) or low (under 50 g)?",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "high",
+   "medium",
+   "low"
+  ]
+ },
+ {
+  "field": "residual_waste_kg_per_week",
+  "group": "lifestyle",
+  "required": false,
+  "question": "About how many kilograms of non-recycled rubbish does your household throw away each week?",
+  "only_if": "",
+  "type": "number",
+  "min": 0,
+  "max": 300
+ },
+ {
+  "field": "distance_unit",
+  "group": "transport",
+  "required": false,
+  "question": "Were those distances in miles or km?",
+  "only_if": "",
+  "type": "choice",
+  "choices": [
+   "miles",
+   "km"
+  ]
+ }
+]

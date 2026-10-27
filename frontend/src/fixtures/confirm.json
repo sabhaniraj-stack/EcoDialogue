@@ -1,0 +1,496 @@
+{
+ "session_id": "ae02c1d30bd44241ae9761e11ff867ef",
+ "result": {
+  "footprint": {
+   "kg_co2e_month": 582.33,
+   "kg_co2e_year": 6987.96,
+   "breakdown": {
+    "home_electricity": {
+     "kg_co2e_month": 20.6,
+     "direct_kg_co2e_month": 14.63,
+     "upstream_kg_co2e_month": 5.97
+    },
+    "home_fuel": {
+     "kg_co2e_month": 66.56,
+     "direct_kg_co2e_month": 57.1,
+     "upstream_kg_co2e_month": 9.46
+    },
+    "car": {
+     "kg_co2e_month": 139.14,
+     "direct_kg_co2e_month": 108.3,
+     "upstream_kg_co2e_month": 30.84
+    },
+    "flights": {
+     "kg_co2e_month": 184.78,
+     "direct_kg_co2e_month": 184.78,
+     "upstream_kg_co2e_month": 0.0
+    },
+    "transit": {
+     "kg_co2e_month": 0.0,
+     "direct_kg_co2e_month": 0.0,
+     "upstream_kg_co2e_month": 0.0
+    },
+    "waste": {
+     "kg_co2e_month": 0.0,
+     "direct_kg_co2e_month": 0.0,
+     "upstream_kg_co2e_month": 0.0
+    },
+    "diet": {
+     "kg_co2e_month": 171.25,
+     "direct_kg_co2e_month": 171.25,
+     "upstream_kg_co2e_month": 0.0
+    }
+   },
+   "inputs": {
+    "electricity_kwh_year": 2681.8,
+    "other_fuel_kwh_year": 7516.8,
+    "heating_fuel": "natural_gas",
+    "household_size": 2,
+    "car_miles_year": 5000.0,
+    "car_fuel": "petrol",
+    "car_size": "average",
+    "flights_km_year": {
+     "short": 3000,
+     "long": 12000
+    },
+    "transit_km_year": {},
+    "waste_kg_week": 0.0,
+    "waste_route": "landfill",
+    "diet": "omnivore",
+    "meat_level": "medium",
+    "include_rf": true,
+    "uk_calibrated": true,
+    "upstream": true
+   },
+   "factor_set": "DESNZ 2026 v1.2 (diet: Scarborough et al. 2014)",
+   "assumptions": [
+    "Home energy is divided by household size (2) to give a personal share.",
+    "Home electricity and fuel use are model estimates trained on US household surveys, scaled to typical UK use with one factor per fuel (eval/uk_validation); they are not meter readings.",
+    "Fuel energy is attributed to the main heating fuel using gross calorific value factors.",
+    "Upstream (well-to-tank and grid losses) is included and shown separately.",
+    "Flights include radiative forcing.",
+    "Electric cars are costed through electricity use times the UK grid factor, not as zero.",
+    "Plug-in hybrid fuel is assumed petrol; its fuel well-to-tank uses petrol's ratio.",
+    "Residual waste only; the benefit of recycling is not modelled.",
+    "Diet uses mean UK emissions per diet group (Scarborough et al. 2014), not personal food choices.",
+    "Yearly figures are 12 times the monthly figure, not a forecast."
+   ],
+   "not_modelled": [
+    "shopping and goods",
+    "clothes",
+    "digital and streaming use",
+    "home construction and car manufacture",
+    "wood and biogenic emissions",
+    "water supply and treatment"
+   ]
+  },
+  "home_energy": {
+   "electricity_kwh_year": 2681.8,
+   "other_fuel_kwh_year": 7516.8,
+   "raw_electricity_kwh_year": 4996.9,
+   "raw_other_fuel_kwh_year": 12451.2,
+   "region": "uk",
+   "calibration_factors": {
+    "electricity": 0.5367,
+    "other_fuel": 0.6037
+   }
+  },
+  "drivers": {
+   "electricity": {
+    "typical_home_kwh_year": 5924.2,
+    "predicted_kwh_year": 2681.8,
+    "drivers": [
+     {
+      "factor": "Has air conditioning",
+      "survey_variable": "AIRCOND",
+      "effect_kwh_year": -638.1,
+      "direction": "lowers",
+      "answered": true
+     },
+     {
+      "factor": "Main heating fuel",
+      "survey_variable": "FUELHEAT",
+      "effect_kwh_year": -625.4,
+      "direction": "lowers",
+      "answered": true
+     },
+     {
+      "factor": "Home type",
+      "survey_variable": "TYPEHUQ",
+      "effect_kwh_year": -532.2,
+      "direction": "lowers",
+      "answered": true
+     },
+     {
+      "factor": "Water heating fuel",
+      "survey_variable": "FUELH2O",
+      "effect_kwh_year": -503.0,
+      "direction": "lowers",
+      "answered": true
+     },
+     {
+      "factor": "Floor area",
+      "survey_variable": "TOTSQFT_EN",
+      "effect_kwh_year": -463.3,
+      "direction": "lowers",
+      "answered": true
+     }
+    ],
+    "sum_of_all_effects_kwh_year": -3242.3
+   },
+   "other_fuel": {
+    "typical_home_kwh_year": 8326.5,
+    "predicted_kwh_year": 7516.8,
+    "drivers": [
+     {
+      "factor": "Main heating fuel",
+      "survey_variable": "FUELHEAT",
+      "effect_kwh_year": 2180.8,
+      "direction": "raises",
+      "answered": true
+     },
+     {
+      "factor": "Water heating fuel",
+      "survey_variable": "FUELH2O",
+      "effect_kwh_year": 1523.7,
+      "direction": "raises",
+      "answered": true
+     },
+     {
+      "factor": "Floor area",
+      "survey_variable": "TOTSQFT_EN",
+      "effect_kwh_year": -1386.9,
+      "direction": "lowers",
+      "answered": true
+     },
+     {
+      "factor": "Number of windows",
+      "survey_variable": "WINDOWS",
+      "effect_kwh_year": -1249.1,
+      "direction": "lowers",
+      "answered": true
+     },
+     {
+      "factor": "Climate zone (assumed)",
+      "survey_variable": "BA_climate",
+      "effect_kwh_year": -1222.5,
+      "direction": "lowers",
+      "answered": true
+     }
+    ],
+    "sum_of_all_effects_kwh_year": -809.7
+   }
+  },
+  "scenarios": [
+   {
+    "id": "fewer_long_haul",
+    "title": "Take one fewer long-haul return flight a year",
+    "group": "transport",
+    "effort": "medium",
+    "method": "calculator",
+    "saving_kg_co2e_month": 152.82,
+    "saving_percent_of_total": 26.2,
+    "new_total_kg_co2e_month": 429.51,
+    "note": "",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "electric_car",
+    "title": "Switch to an electric car (same distance)",
+    "group": "transport",
+    "effort": "high",
+    "method": "calculator",
+    "saving_kg_co2e_month": 113.97,
+    "saving_percent_of_total": 19.6,
+    "new_total_kg_co2e_month": 468.36,
+    "note": "Electric cars are costed through electricity use times the UK grid factor, not as zero.",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "vegan",
+    "title": "Go vegan",
+    "group": "food",
+    "effort": "high",
+    "method": "calculator",
+    "saving_kg_co2e_month": 83.35,
+    "saving_percent_of_total": 14.3,
+    "new_total_kg_co2e_month": 498.98,
+    "note": "",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "vegetarian",
+    "title": "Go vegetarian",
+    "group": "food",
+    "effort": "medium",
+    "method": "calculator",
+    "saving_kg_co2e_month": 55.36,
+    "saving_percent_of_total": 9.5,
+    "new_total_kg_co2e_month": 526.97,
+    "note": "",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "heat_pump",
+    "title": "Replace your gas, LPG or oil heating with a heat pump",
+    "group": "home",
+    "effort": "high",
+    "method": "assumption",
+    "saving_kg_co2e_month": 50.2,
+    "saving_percent_of_total": 8.6,
+    "new_total_kg_co2e_month": 532.13,
+    "note": "Assumes all fossil fuel use is heating and hot water, a gas boiler efficiency of 85% and a heat pump seasonal efficiency of 3. These are typical values, not measured for your home.",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "fewer_short_haul",
+    "title": "Take one fewer short-haul return flight a year",
+    "group": "transport",
+    "effort": "medium",
+    "method": "calculator",
+    "saving_kg_co2e_month": 31.96,
+    "saving_percent_of_total": 5.5,
+    "new_total_kg_co2e_month": 550.37,
+    "note": "",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "hybrid_car",
+    "title": "Switch to a hybrid car (same distance)",
+    "group": "transport",
+    "effort": "high",
+    "method": "calculator",
+    "saving_kg_co2e_month": 30.01,
+    "saving_percent_of_total": 5.2,
+    "new_total_kg_co2e_month": 552.32,
+    "note": "",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "less_meat",
+    "title": "Cut meat to a low level (under 50 g a day)",
+    "group": "food",
+    "effort": "medium",
+    "method": "calculator",
+    "saving_kg_co2e_month": 29.2,
+    "saving_percent_of_total": 5.0,
+    "new_total_kg_co2e_month": 553.13,
+    "note": "",
+    "negligible": false,
+    "increases_emissions": false
+   }
+  ],
+  "scenarios_not_ranked": [
+   {
+    "id": "drive_less",
+    "title": "Drive 20% fewer miles",
+    "group": "transport",
+    "effort": "low",
+    "method": "calculator",
+    "saving_kg_co2e_month": 27.83,
+    "saving_percent_of_total": 4.8,
+    "new_total_kg_co2e_month": 554.5,
+    "note": "",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "no_dryer",
+    "title": "Stop using a tumble dryer",
+    "group": "home",
+    "effort": "low",
+    "method": "model rerun",
+    "saving_kg_co2e_month": 2.56,
+    "saving_percent_of_total": 0.4,
+    "new_total_kg_co2e_month": 579.77,
+    "note": "Indicative: based on differences between survey homes.",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "thermostat",
+    "title": "Turn your winter thermostat down by 1 degree C",
+    "group": "home",
+    "effort": "low",
+    "method": "model rerun",
+    "saving_kg_co2e_month": 2.28,
+    "saving_percent_of_total": 0.4,
+    "new_total_kg_co2e_month": 580.05,
+    "note": "Indicative: the survey models show only a small link between thermostat setting and use.",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "insulate",
+    "title": "Improve your home insulation to 'well insulated'",
+    "group": "home",
+    "effort": "high",
+    "method": "model rerun",
+    "saving_kg_co2e_month": 1.49,
+    "saving_percent_of_total": 0.3,
+    "new_total_kg_co2e_month": 580.84,
+    "note": "Indicative: survey homes that report being well insulated use less energy, which is an association, not a controlled result.",
+    "negligible": false,
+    "increases_emissions": false
+   },
+   {
+    "id": "draughtproof",
+    "title": "Draught-proof your home so it is never draughty",
+    "group": "home",
+    "effort": "medium",
+    "method": "model rerun",
+    "saving_kg_co2e_month": 1.36,
+    "saving_percent_of_total": 0.2,
+    "new_total_kg_co2e_month": 580.97,
+    "note": "Indicative: based on differences between survey homes.",
+    "negligible": false,
+    "increases_emissions": false
+   }
+  ],
+  "warnings": [],
+  "notes": [
+   "Flight distances assume typical one-way trips of 530 km (domestic), 1500 km (short-haul) and 6000 km (long-haul), doubled for return flights.",
+   "Household waste was not provided, so waste emissions are not included.",
+   "Meat level was not given, so medium meat intake is assumed.",
+   "Car size was not given, so an average car is assumed.",
+   "11 optional home questions were not answered, so typical values were used for them.",
+   "Climate is assumed to be 'Marine' (the closest survey zone to the UK)."
+  ],
+  "assumed_optional_fields": [
+   "year_built",
+   "tenure",
+   "oven_fuel",
+   "draughtiness",
+   "area_type",
+   "has_dishwasher",
+   "has_solar_panels",
+   "employment",
+   "night_thermostat_c",
+   "desktop_computers",
+   "respondent_age"
+  ],
+  "timings_ms": {
+   "validate": 0.01,
+   "predict_and_footprint": 1834.991,
+   "drivers_shap": 184.963,
+   "scenarios": 138.621,
+   "display": 0.077,
+   "total": 2168.463,
+   "advice": 1.08,
+   "request_total": 2169.58
+  },
+  "versions": {
+   "region": "uk",
+   "factor_set": "DESNZ 2026 v1.2 (diet: Scarborough et al. 2014)",
+   "models": {
+    "home_electricity": "xgboost",
+    "home_other_fuel": "xgboost",
+    "vehicle_miles": "xgboost"
+   },
+   "uk_calibration_factors": {
+    "electricity": 0.5367,
+    "other_fuel": 0.6037
+   }
+  },
+  "display": {
+   "total_kg_co2e_month": 582,
+   "total_tonnes_co2e_year": 7.0,
+   "biggest_sources": [
+    {
+     "name": "flights",
+     "kg_co2e_month": 185,
+     "percent_of_total": 32
+    },
+    {
+     "name": "food",
+     "kg_co2e_month": 171,
+     "percent_of_total": 29
+    },
+    {
+     "name": "your car",
+     "kg_co2e_month": 139,
+     "percent_of_total": 24
+    }
+   ],
+   "predicted_home_energy_kwh_year": {
+    "electricity": 2680,
+    "gas_lpg_or_oil": 7520
+   },
+   "home_energy_drivers": [
+    {
+     "energy": "electricity",
+     "factor": "Has air conditioning",
+     "direction": "lowers",
+     "effect_kwh_year": 640
+    },
+    {
+     "energy": "electricity",
+     "factor": "Main heating fuel",
+     "direction": "lowers",
+     "effect_kwh_year": 630
+    },
+    {
+     "energy": "gas, LPG or oil",
+     "factor": "Main heating fuel",
+     "direction": "raises",
+     "effect_kwh_year": 2180
+    },
+    {
+     "energy": "gas, LPG or oil",
+     "factor": "Water heating fuel",
+     "direction": "raises",
+     "effect_kwh_year": 1520
+    }
+   ],
+   "top_changes": [
+    {
+     "title": "Take one fewer long-haul return flight a year",
+     "saving_kg_co2e_month": 153,
+     "percent_of_total": 26,
+     "effort": "medium",
+     "method": "calculator"
+    },
+    {
+     "title": "Switch to an electric car (same distance)",
+     "saving_kg_co2e_month": 114,
+     "percent_of_total": 20,
+     "effort": "high",
+     "method": "calculator"
+    },
+    {
+     "title": "Go vegan",
+     "saving_kg_co2e_month": 83,
+     "percent_of_total": 14,
+     "effort": "high",
+     "method": "calculator"
+    }
+   ]
+  }
+ },
+ "advice": {
+  "text": "Your estimated footprint is about 582 kg CO2e per month, which is about 7.0 tonnes a year. This is a modelled estimate, not a measurement. The biggest sources are flights (185 kg, 32%), food (171 kg, 29%) and your car (139 kg, 24%). For your home, the model estimates about 2,680 kWh of electricity and 7,520 kWh of gas, LPG or oil a year. The answer that moves your electricity use most is 'has air conditioning', which lowers it by about 640 kWh a year compared with a typical home in the survey data. The changes that would help most are: take one fewer long-haul return flight a year, saving about 153 kg a month (26% of your total); switch to an electric car (same distance), saving about 114 kg a month (20% of your total); go vegan, saving about 83 kg a month (14% of your total). Not included: shopping and goods, clothes, digital and streaming use, home construction and car manufacture, wood and biogenic emissions, water supply and treatment.",
+  "source": "template",
+  "first_pass_ok": null,
+  "llm_calls": 0,
+  "attempts": [
+   {
+    "source": "template",
+    "ok": true,
+    "n_numbers": 17,
+    "unmatched": [],
+    "check_ms": 0.441,
+    "write_ms": 0.051
+   }
+  ],
+  "template_failed_check": false,
+  "words": 171
+ },
+ "persistence": "off"
+}

@@ -1,0 +1,3 @@
+# frontend/e2e
+
+`ui.mjs` drives a real Chrome (puppeteer-core, no browser download) through the whole journey at a phone size (390 px) and a desktop size (1280 px), in light and dark mode: load, example household, check, confirm, results. It fails on sideways scrolling, unlabelled controls, charts without a text name, console errors, a missing number-check badge or an unexpected headline, and records first paint, load times, requests, JS heap and DOM size. Run it with `python scripts/ui_check.py` (dev server) or `python scripts/ui_check.py --prod` (production build); the script starts and stops its own servers.

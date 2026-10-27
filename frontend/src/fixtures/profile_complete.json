@@ -1,0 +1,53 @@
+{
+ "session_id": "ae02c1d30bd44241ae9761e11ff867ef",
+ "reply": "I have everything I need. Please check your answers and confirm to see your footprint. You can also answer optional questions to refine the estimate, or skip them.",
+ "profile": {
+  "home_type": "semi-detached or terraced house",
+  "floor_area_m2": 95.0,
+  "household_size": 2,
+  "bedrooms": 3,
+  "main_heating_fuel": "mains gas",
+  "water_heating_fuel": "mains gas",
+  "has_air_conditioning": false,
+  "tvs": 2,
+  "fridges": 1,
+  "washer_loads_per_week": 4,
+  "number_of_windows": 9,
+  "insulation": "poorly insulated",
+  "has_dryer": true,
+  "day_thermostat_c": 21.0,
+  "owns_car": true,
+  "car_fuel": "petrol",
+  "car_distance_per_year": 5000.0,
+  "distance_unit": "miles",
+  "domestic_return_flights": 0,
+  "short_haul_return_flights": 1,
+  "long_haul_return_flights": 1,
+  "diet": "omnivore"
+ },
+ "complete": true,
+ "missing_required": [],
+ "questions": [],
+ "optional_questions": [
+  {
+   "field": "year_built",
+   "question": "Roughly what year was your home built?",
+   "required": false
+  },
+  {
+   "field": "tenure",
+   "question": "Do you own or rent your home?",
+   "required": false
+  },
+  {
+   "field": "oven_fuel",
+   "question": "What fuel does your oven use? (mains gas, electricity, LPG, or none)",
+   "required": false
+  }
+ ],
+ "issues": [],
+ "rejected": {},
+ "timings_ms": {
+  "total": 0.22
+ }
+}

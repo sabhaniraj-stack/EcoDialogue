@@ -32,8 +32,11 @@ def test_health_questions_and_timing_header():
     r = client.get("/health")
     assert r.status_code == 200 and r.json()["status"] == "ok" and "X-Process-Time-ms" in r.headers
     q = client.get("/questions").json()
-    assert len(q) == 38 and {"field", "group", "required", "question", "only_if"} <= set(q[0])
+    assert len(q) == 39 and {"field", "group", "required", "question", "only_if", "type"} <= set(q[0])   # 38 questions + the distance unit
     assert sum(x["required"] for x in q) == 18
+    by = {x["field"]: x for x in q}
+    assert by["main_heating_fuel"]["type"] == "choice" and "mains gas" in by["main_heating_fuel"]["choices"]
+    assert by["has_air_conditioning"]["type"] == "yes_no" and by["bedrooms"]["type"] == "whole_number" and by["floor_area_m2"]["min"] == 10
 
 
 def test_metrics_endpoint_records_latency_per_endpoint():
@@ -157,6 +160,16 @@ def test_scenario_compares_with_the_confirmed_footprint():
 @needs_models
 def test_delete_session_removes_the_data():
     sid = client.post("/profile", json={"answers": FULL}).json()["session_id"]
-    assert client.delete(f"/session/{sid}").json() == {"deleted": True}
+    assert client.delete(f"/session/{sid}").json() == {"deleted": True, "database_delete": "off"}
     assert client.post("/confirm", json={"session_id": sid}).status_code == 404
-    assert client.delete(f"/session/{sid}").json() == {"deleted": False}
+    assert client.delete(f"/session/{sid}").json()["deleted"] is False
+
+
+@needs_models
+def test_start_up_warm_up_builds_the_explainers_and_is_reported_by_health():
+    from app.services import pipeline, scenario_engine
+    scenario_engine._explainer.cache_clear()
+    with TestClient(app) as c:                       # entering the client runs the start-up (lifespan) code
+        assert c.get("/health").json()["warmup_ms"] > 0
+    assert scenario_engine._explainer.cache_info().currsize == 2     # both SHAP explainers are built before the first request
+    assert pipeline.warm_up() > 0

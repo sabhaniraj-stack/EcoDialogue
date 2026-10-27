@@ -8,6 +8,7 @@ and regressions are visible. Timings depend on this machine; compare records fro
 """
 import argparse
 import json
+import os
 import platform
 import re
 import statistics
@@ -26,6 +27,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, median_abso
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+os.environ["ECODIALOGUE_PERSIST"] = "0"   # a benchmark never writes to the real database (and must not time failed network calls)
 from app.ml import real_data as rd  # noqa: E402
 from app.services import emissions as em, predictor  # noqa: E402
 
@@ -254,6 +256,42 @@ def bench_api():
     return out
 
 
+def bench_frontend(skip_tests):
+    """Frontend: bundle size, test count, and the numbers from the real-browser check (scripts/ui_check.py --prod)."""
+    import gzip
+    import shutil
+
+    out = {}
+    dist = ROOT / "frontend/dist/assets"
+    if dist.exists():
+        files = {q.name: {"kb": round(q.stat().st_size / 1024, 1), "gzip_kb": round(len(gzip.compress(q.read_bytes())) / 1024, 1)} for q in dist.glob("*")}
+        out["bundle"] = files
+        out["bundle_gzip_kb_total"] = round(sum(v["gzip_kb"] for v in files.values()), 1)
+    ui = ROOT / "eval/screenshots/prod/ui_metrics.json"
+    if ui.exists():
+        m = json.loads(ui.read_text(encoding="utf-8"))
+        med = lambda k: round(statistics.median(r[k] for r in m["runs"]), 1)  # noqa: E731
+        out["ui_prod"] = {"runs": len(m["runs"]), "failures": len(m["failures"]), "fcp_ms_median": med("firstContentfulPaintMs"),
+                          "load_to_form_ms_median": med("loadToFormMs"), "confirm_click_to_results_ms_median": med("confirmClickToResultsMs"),
+                          "requests": m["runs"][0]["requests"], "dom_nodes_median": statistics.median(r["pageMetrics"]["domNodes"] for r in m["runs"]),
+                          "js_heap_mb_median": statistics.median(r["pageMetrics"]["jsHeapMB"] for r in m["runs"]),
+                          "sideways_scroll_found": any(r["form"]["sidewaysScroll"] or r["results"]["sidewaysScroll"] for r in m["runs"])}
+    for name in ("e2e_smoke", "supabase_check"):
+        f = ROOT / f"eval/benchmarks/{name}.json"
+        if f.exists():
+            out[name] = json.loads(f.read_text(encoding="utf-8"))
+    if not skip_tests:
+        node_path = os.path.join("C:" + os.sep, "Program Files", "nodejs") + os.pathsep + os.environ["PATH"]
+        npm = shutil.which("npm", path=node_path)
+        if npm and (ROOT / "frontend/node_modules").exists():
+            t0 = time.perf_counter()
+            r = subprocess.run([npm, "test"], cwd=ROOT / "frontend", capture_output=True, text=True, env={**os.environ, "PATH": node_path})
+            txt = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout + r.stderr)
+            m_ = re.search(r"Tests\s+(?:(\d+) failed \| )?(\d+) passed", txt)
+            out["tests"] = {"passed": int(m_.group(2)) if m_ else 0, "failed": int(m_.group(1) or 0) if m_ else None, "seconds": round(time.perf_counter() - t0, 1)}
+    return out
+
+
 def repo_stats():
     py = [p for d in ("backend", "scripts") for p in (ROOT / d).rglob("*.py") if ".venv" not in p.parts]
     tests = [p for p in py if p.name.startswith("test_")]
@@ -266,7 +304,7 @@ def repo_stats():
 
     return {"python_files": len(py), "code_lines": loc([p for p in py if p not in tests]), "test_lines": loc(tests),
             "commit": git("rev-parse", "--short", "HEAD"), "dirty": bool(git("status", "--porcelain")),
-            "readmes": sum(1 for p in ROOT.rglob("README.md") if ".venv" not in p.parts)}
+            "readmes": sum(1 for p in ROOT.rglob("README.md") if ".venv" not in p.parts and "node_modules" not in p.parts)}
 
 
 def run_tests():
@@ -316,6 +354,13 @@ def flat(rec):
             f[f"API {k} p50 ms"] = ap[k]["p50_ms"]
         f["API confirm response KB"] = ap["confirm_response_kb"]
         f["extractor prompt words"] = ap["extractor"]["system_prompt_words"]
+    fe = rec.get("frontend")
+    if fe:
+        f["frontend gzip KB"] = fe.get("bundle_gzip_kb_total")
+        f["frontend tests passed"] = (fe.get("tests") or {}).get("passed")
+        if "ui_prod" in fe:
+            f["UI first paint ms"] = fe["ui_prod"]["fcp_ms_median"]
+            f["UI confirm->results ms"] = fe["ui_prod"]["confirm_click_to_results_ms_median"]
     f["tests passed"] = rec["tests"]["passed"] if rec["tests"] else None
     f["code lines"] = rec["repo"]["code_lines"]
     f["test lines"] = rec["repo"]["test_lines"]
@@ -339,6 +384,7 @@ def main():
         "pipeline": bench_pipeline(),
         "advice": bench_advice(),
         "api": bench_api(),
+        "frontend": bench_frontend(a.skip_tests),
         "tests": None if a.skip_tests else run_tests(),
         "repo": repo_stats(),
     }
@@ -407,6 +453,22 @@ def main():
         L += ["", f"- Confirm response {ap['confirm_response_kb']} KB; stage breakdown (ms) of one /confirm: " + ", ".join(f"{k} {v}" for k, v in ap["confirm_breakdown_ms"].items()),
               f"- Extraction prompt: {e['system_prompt_words']} words ({e['system_prompt_chars']} characters) sent with every message; build {e['build_messages']['p50_ms']} ms, parse {e['parse_json']['p50_ms']} ms, whole extract with instant fake LLM {e['extract_fake_llm']['p50_ms']} ms",
               "- NOT measured: real LLM latency, token cost and live API errors (no DeepSeek key yet). A real /chat adds one LLM call; /confirm adds one only if the LLM writes the advice.", ""]
+    fe = rec.get("frontend")
+    if fe:
+        L += ["", "## Frontend (React + Chart.js)", ""]
+        if "bundle" in fe:
+            L.append("- Production bundle: " + ", ".join(f"{k} {v['kb']} KB ({v['gzip_kb']} KB gzipped)" for k, v in fe["bundle"].items()) + f"; {fe['bundle_gzip_kb_total']} KB gzipped in total")
+        if "tests" in fe:
+            L.append(f"- Frontend tests: {fe['tests']['passed']} passed, {fe['tests']['failed']} failed in {fe['tests']['seconds']} s")
+        if "ui_prod" in fe:
+            u = fe["ui_prod"]
+            L += [f"- Real Chrome, production build, {u['runs']} runs (phone and desktop, light and dark): {u['failures']} failures; first paint {u['fcp_ms_median']} ms, page to form {u['load_to_form_ms_median']} ms, confirm click to results {u['confirm_click_to_results_ms_median']} ms, {u['requests']} requests, JS heap {u['js_heap_mb_median']} MB, {u['dom_nodes_median']} DOM nodes, sideways scrolling found: {u['sideways_scroll_found']}"]
+        if "e2e_smoke" in fe:
+            e = fe["e2e_smoke"]
+            L.append(f"- Servers ready in {e.get('servers_ready_s')} s; first /confirm {next((c['p50_ms'] for c in e['calls'] if 'cold' in c['call']), None)} ms, warm {next((c['p50_ms'] for c in e['calls'] if 'warm' in c['call']), None)} ms (through the proxy)")
+        if "supabase_check" in fe:
+            L.append("- Supabase live check: " + ", ".join(f"{'pass' if c['passed'] else 'FAIL'} {c['name']}" for c in fe["supabase_check"]["checks"]))
+        L.append("")
     if rec["tests"]:
         L.append(f"- Tests: {rec['tests']['passed']} passed, {rec['tests']['failed']} failed in {rec['tests']['seconds']} s")
     r = rec["repo"]

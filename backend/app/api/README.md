@@ -14,3 +14,5 @@ HTTP endpoints (FastAPI). All tested with a fake LLM, so they run without a key.
 | `DELETE /session/{id}` | delete everything held for a session |
 
 Every response carries `timings_ms`, and every HTTP response has an `X-Process-Time-ms` header. `deps.py` holds the LLM dependency (overridden in tests) and the deterministic chat reply.
+
+Persistence: `/confirm` and `/chat` save to Supabase in the background when a key is configured (response field `persistence`: queued or off); `DELETE /session/{id}` also deletes the database rows (`database_delete`). `GET /health` reports `warmup_ms`, the time the start-up warm-up took (models loaded, SHAP explainers built, one full analysis run).

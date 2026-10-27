@@ -1,3 +1,3 @@
 # frontend/public
 
-Static assets (icons, images). Empty for now.
+Static assets. Empty: the icon is inline in `index.html`.

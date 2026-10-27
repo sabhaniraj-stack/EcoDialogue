@@ -1,4 +1,7 @@
 """Shared API pieces: the LLM dependency and the deterministic chat reply."""
+import os
+
+from app.db.store import SupabaseStore
 from app.schema import ExtractedProfile
 from app.services import validator
 from app.services.extractor import DeepSeekClient
@@ -35,3 +38,16 @@ def turn_state(profile: ExtractedProfile, extra_rejected: dict | None = None, ch
         "cleared_fields": cleared, "questions": questions, "optional_questions": optional, "complete": complete,
         "missing_required": profile.missing_required(), "reply": " ".join(lines),
     }
+
+
+_store = None
+
+
+def get_store():
+    """The Supabase store, or None when it is not configured or switched off (ECODIALOGUE_PERSIST=0, used by tests)."""
+    global _store
+    if os.getenv("ECODIALOGUE_PERSIST", "1") == "0" or not (config.SUPABASE_URL and config.SUPABASE_SERVICE_ROLE_KEY):
+        return None
+    if _store is None:
+        _store = SupabaseStore(config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY)
+    return _store

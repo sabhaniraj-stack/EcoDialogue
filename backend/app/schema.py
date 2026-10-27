@@ -189,3 +189,19 @@ class ExtractedProfile(BaseModel):
 
     def is_complete(self) -> bool:
         return not self.missing_required()
+
+
+def field_types() -> dict:
+    """Input type of every field, for building a form: {"name": {"type": "choice|yes_no|number|whole_number", "choices", "min", "max"}}."""
+    out = {}
+    for name, p in ExtractedProfile.model_json_schema()["properties"].items():
+        opts = next((o for o in p.get("anyOf", [p]) if o.get("type") != "null"), p)
+        if "enum" in opts:
+            out[name] = {"type": "choice", "choices": opts["enum"]}
+        elif opts.get("type") == "boolean":
+            out[name] = {"type": "yes_no"}
+        elif opts.get("type") == "integer":
+            out[name] = {"type": "whole_number", "min": opts.get("minimum"), "max": opts.get("maximum")}
+        else:
+            out[name] = {"type": "number", "min": opts.get("minimum"), "max": opts.get("maximum")}
+    return out

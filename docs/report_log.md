@@ -125,3 +125,37 @@ Stages of one /confirm: models and footprint 30.4 ms, SHAP drivers 51.1, scenari
 ## D2 found: US EPA fuel economy data (2026-10-27)
 
 The proposal's D2 ("EV vs ICE Vehicle Specs 2015 to 2026", source to be documented) could not be found by title. Its figures match the public US EPA fuel economy file (fueleconomy.gov) filtered to model years 2015 to 2026: 63 makes (exact), 15,455 vehicles (proposal 15,301), 3,098 model names (proposal 3,079), EV tailpipe CO2 zero for all 1,373 EVs, CO2 vs 1/MPG correlation 0.9976 for plain petrol cars (proposal 0.998), and the 33.7 kWh per gallon-equivalent method within 0.6% of the EPA's own electricity figure. Identified as a near match, not a proven identical copy. Full audit: `docs/data_audit_d2.md`. Model B and the vehicle engine are now unblocked.
+
+## Step E: Supabase layer, D2 identified, frontend, start-up warm-up (2026-10-27)
+
+**What.**
+- Supabase: the user ran `0001_init.sql`; verified live that all 8 tables exist, the anon key sees no user data and is refused every write (HTTP 401, error 42501: row-level security works). Wrote the persistence layer (`db/store.py`), the seed SQL for the 109 emission factors, `check_supabase.py`, a Storage upload with hash verification, and an `eval_runs` sync. **Blocked:** the service-role key supplied was rejected ("Invalid API key"); decoded locally, its payload names no project or role (179 characters against 208 for the anon key), so it was mistyped. Nothing that needs it has been run live.
+- D2 identified as the US EPA fuel economy data (`docs/data_audit_d2.md`).
+- React frontend: form built from the API, optional chat, confirmation, results with charts, ranked changes, what-if, drivers, assumptions, a Speed section; example household link; tests; production build.
+- Start-up warm-up: the first analysis after a server start took 2,221 ms (SHAP explainers, library loading); the server now warms up on start and the first call takes 244 ms.
+
+**Why.** Section 3.4 of the proposal (React, FastAPI, Supabase with row-level security and deletion on request); usability needs a UI; the first-user delay would have shown up in the pilot.
+
+**Design decisions.**
+- Database writes run as background tasks and never fail a request; the key is only ever sent to the Supabase URL and never appears in a response, a log, a stored row or a commit.
+- Tests, benchmarks and the browser check set `ECODIALOGUE_PERSIST=0`: they must never write to the real database. (The first run of the new benchmark did attempt writes with the bad key; it failed harmlessly, and the benchmark now switches persistence off.)
+- Frontend renders from `GET /questions` (type, choices, ranges), so the form cannot drift from the schema; no key is needed to use the app.
+- A text table accompanies every chart; light and dark themes follow the system; focus rings are always visible.
+
+**Measurements.**
+| Item | Value |
+|---|---|
+| First `/confirm` after server start | 2,221 ms -> 244 ms with warm-up (9 times faster); warm 217 ms through the proxy |
+| `/profile`, `/scenario` through the proxy | 24 ms, 32 ms |
+| Production bundle | 296 KB JS (100 KB gzipped) + 4 KB CSS; built in 2.3 s |
+| Real Chrome, production build, 4 runs (phone and desktop, light and dark) | 0 failures; first paint 64 to 164 ms; confirm click to results 294 to 469 ms; 4 requests, 110 KB first load; JS heap about 5 MB; about 2,000 DOM nodes |
+| Layout and accessibility | no sideways scrolling at 390 px or 1280 px; 0 unlabelled controls; every chart named; 1 h1; no console errors |
+| Tests | 164 -> 175 backend (about 30 s), 13 frontend (4 s) |
+| Code | 2,802 -> 3,502 Python lines (plus the frontend) |
+
+**Problems found and fixed on the way (worth a sentence in the report).** Long dropdown options made the form overflow on a phone (grid and fieldset children did not shrink); fixed with `min-width: 0` and caught by the real-browser check, which the jsdom unit tests cannot see. A long chart label was clipped; labels now wrap. A missing favicon produced a console 404. The shell tool corrupted backslashes in inline commands three times (regexes, a `\n` in a Windows path); a scan for control characters now follows every patch.
+
+**Not measured / caveats.**
+- Timings in the latest benchmark are 13 to 23% slower than the previous record (single-row prediction 14.4 -> 16 to 18 ms, batch throughput down) with unchanged prediction code. The machine was 35% busy with other work (OneDrive and Windows Defender after thousands of files were installed into `frontend/node_modules` inside a synced folder). Compare benchmark records only from an idle machine; the earlier ±5% noise figure was measured on a quiet one. Recommend keeping the project outside OneDrive, or excluding `node_modules`.
+- Persistence, Storage upload and the eval sync have run only against fakes (and the anon-key checks above), not with a working service key. The database round trip, cascade deletion and write latency are therefore unmeasured.
+- The frontend has not been tested with a real screen reader, on a real phone, or by real users. Only automated checks in Chrome.

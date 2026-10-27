@@ -1,10 +1,10 @@
 """POST /confirm: the user has confirmed their answers; run the full analysis and write the advice."""
 import time
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 
-from app.api.deps import get_llm
+from app.api.deps import get_llm, get_store
 from app.services import explainer, pipeline
 from app.services.sessions import store
 
@@ -17,7 +17,7 @@ class ConfirmRequest(BaseModel):
 
 
 @router.post("/confirm")
-def confirm(req: ConfirmRequest, llm=Depends(get_llm)) -> dict:
+def confirm(req: ConfirmRequest, background: BackgroundTasks, llm=Depends(get_llm), store_=Depends(get_store)) -> dict:
     t0 = time.perf_counter()
     s = store.get(req.session_id)
     if s is None:
@@ -33,4 +33,6 @@ def confirm(req: ConfirmRequest, llm=Depends(get_llm)) -> dict:
     result["timings_ms"]["advice"] = round((time.perf_counter() - t1) * 1000, 2)
     result["timings_ms"]["request_total"] = round((time.perf_counter() - t0) * 1000, 2)
     s.result = result
-    return {"session_id": s.id, "result": result, "advice": advice}
+    if store_ is not None:   # saved after the response is sent, so the user never waits for the database
+        background.add_task(store_.save_analysis, s.id, s.profile.model_dump(exclude_none=True), result, advice)
+    return {"session_id": s.id, "result": result, "advice": advice, "persistence": "queued" if store_ is not None else "off"}

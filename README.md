@@ -11,8 +11,8 @@ Everything runs locally (no Docker). Supabase is the only hosted part (Postgres 
 | Folder | Purpose |
 |---|---|
 | `backend/` | FastAPI server: `app/` (api, services incl. CO2 calculator, ml, data, db, schema) and `tests/` |
-| `frontend/` | React + Chart.js dashboard (not started) |
-| `database/` | Supabase table definitions (not written yet) |
+| `frontend/` | React + Chart.js app with tests and a real-browser check |
+| `database/` | Supabase migrations (tables are live) |
 | `notebooks/` | Colab training notebooks for Model A and B |
 | `models/` | Trained models (`.joblib` git-ignored) |
 | `eval/` | Studies A, B and C |
@@ -32,5 +32,5 @@ pytest backend/tests
 Copy `.env.example` to `.env` and fill in keys (never commit `.env`).
 
 ## Status
-About 50% complete against the proposal (my estimate; see `docs/report_log.md`). Built and tested (164 tests): real-data home-energy and vehicle-miles models, UK calibration, DESNZ CO2 calculator, 38-question chat schema with validator, per-household SHAP and 13 ranked scenarios, number-checked advice, LLM extractor (fake-tested), FastAPI endpoints with per-stage timings, database SQL, Study A, number-checker evaluation, Study B harness. Everything is benchmarked at every step (`eval/benchmarks/`).
-Waiting on: a DeepSeek API key (live extraction and advice, Studies B and C), dataset D2 (Model B, vehicle engine), a Supabase project, Node.js (frontend), ethics approval (pilot).
+About 55% complete against the proposal (my estimate; see `docs/report_log.md`). Built and tested: real-data home-energy and vehicle-miles models, UK calibration, DESNZ CO2 calculator, 38-question chat schema with validator, per-household SHAP and 13 ranked scenarios, number-checked advice, LLM extractor (fake-tested), FastAPI with per-stage timings and start-up warm-up, Supabase tables (live) and persistence code, React frontend (tested in a real browser at phone and desktop sizes), D2 identified and audited (US EPA fuel economy data), Studies A and C (checker), Study B harness. 175 backend tests and 13 frontend tests. Everything is benchmarked at every step (`eval/benchmarks/`).
+Waiting on: a valid Supabase service-role key, a DeepSeek API key (live extraction and advice, Studies B and C), Model B (next, D2 is available), ethics approval (pilot).
