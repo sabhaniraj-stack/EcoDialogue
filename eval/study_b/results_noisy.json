@@ -1,0 +1,283 @@
+{
+  "source": "noisy",
+  "n_cases": 12,
+  "results": [
+    {
+      "condition": "noisy",
+      "aggregate": {
+        "cases": 12,
+        "gold": 211,
+        "predicted": 194,
+        "correct": 175,
+        "wrong": 10,
+        "invented": 9,
+        "missed": 26,
+        "precision": 0.902,
+        "recall": 0.829,
+        "f1": 0.864,
+        "f1_ci95": [
+          0.838,
+          0.886
+        ],
+        "invented_per_case": 0.75,
+        "wrong_per_case": 0.83,
+        "follow_ups_per_case": 4.0,
+        "unusable_fields_total": 0,
+        "latency_ms_p50": 0.01
+      },
+      "cases": [
+        {
+          "gold": 19,
+          "predicted": 18,
+          "correct": 15,
+          "wrong": 2,
+          "invented": 1,
+          "missed": 2,
+          "wrong_fields": [
+            "washer_loads_per_week",
+            "short_haul_return_flights"
+          ],
+          "invented_fields": [
+            "has_dryer"
+          ],
+          "missed_fields": [
+            "water_heating_fuel",
+            "has_air_conditioning"
+          ],
+          "follow_ups": 2,
+          "id": "b01",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 18,
+          "predicted": 15,
+          "correct": 15,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 3,
+          "wrong_fields": [],
+          "invented_fields": [],
+          "missed_fields": [
+            "home_type",
+            "rail_distance_per_year",
+            "distance_unit"
+          ],
+          "follow_ups": 1,
+          "id": "b02",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 17,
+          "predicted": 17,
+          "correct": 15,
+          "wrong": 1,
+          "invented": 1,
+          "missed": 1,
+          "wrong_fields": [
+            "has_air_conditioning"
+          ],
+          "invented_fields": [
+            "has_dryer"
+          ],
+          "missed_fields": [
+            "diet"
+          ],
+          "follow_ups": 3,
+          "id": "b03",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 19,
+          "predicted": 16,
+          "correct": 15,
+          "wrong": 0,
+          "invented": 1,
+          "missed": 4,
+          "wrong_fields": [],
+          "invented_fields": [
+            "tenure"
+          ],
+          "missed_fields": [
+            "main_heating_fuel",
+            "has_air_conditioning",
+            "distance_unit",
+            "short_haul_return_flights"
+          ],
+          "follow_ups": 5,
+          "id": "b04",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 18,
+          "predicted": 19,
+          "correct": 16,
+          "wrong": 1,
+          "invented": 2,
+          "missed": 1,
+          "wrong_fields": [
+            "number_of_windows"
+          ],
+          "invented_fields": [
+            "has_dryer",
+            "employment"
+          ],
+          "missed_fields": [
+            "short_haul_return_flights"
+          ],
+          "follow_ups": 2,
+          "id": "b05",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 18,
+          "predicted": 17,
+          "correct": 16,
+          "wrong": 0,
+          "invented": 1,
+          "missed": 2,
+          "wrong_fields": [],
+          "invented_fields": [
+            "meat_level"
+          ],
+          "missed_fields": [
+            "has_air_conditioning",
+            "tvs"
+          ],
+          "follow_ups": 3,
+          "id": "b06",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 24,
+          "predicted": 22,
+          "correct": 19,
+          "wrong": 3,
+          "invented": 0,
+          "missed": 2,
+          "wrong_fields": [
+            "year_built",
+            "bedrooms",
+            "floor_area_m2"
+          ],
+          "invented_fields": [],
+          "missed_fields": [
+            "has_air_conditioning",
+            "domestic_return_flights"
+          ],
+          "follow_ups": 2,
+          "id": "b07",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 20,
+          "predicted": 18,
+          "correct": 17,
+          "wrong": 1,
+          "invented": 0,
+          "missed": 2,
+          "wrong_fields": [
+            "owns_car"
+          ],
+          "invented_fields": [],
+          "missed_fields": [
+            "bedrooms",
+            "bus_distance_per_year"
+          ],
+          "follow_ups": 3,
+          "id": "b08",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 20,
+          "predicted": 17,
+          "correct": 17,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 3,
+          "wrong_fields": [],
+          "invented_fields": [],
+          "missed_fields": [
+            "household_size",
+            "water_heating_fuel",
+            "owns_car"
+          ],
+          "follow_ups": 5,
+          "id": "b09",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 19,
+          "predicted": 19,
+          "correct": 16,
+          "wrong": 1,
+          "invented": 2,
+          "missed": 2,
+          "wrong_fields": [
+            "tvs"
+          ],
+          "invented_fields": [
+            "meat_level",
+            "car_size"
+          ],
+          "missed_fields": [
+            "car_fuel",
+            "domestic_return_flights"
+          ],
+          "follow_ups": 2,
+          "id": "b10",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 3,
+          "predicted": 2,
+          "correct": 1,
+          "wrong": 0,
+          "invented": 1,
+          "missed": 2,
+          "wrong_fields": [],
+          "invented_fields": [
+            "tenure"
+          ],
+          "missed_fields": [
+            "diet",
+            "short_haul_return_flights"
+          ],
+          "follow_ups": 15,
+          "id": "b11",
+          "unusable": 0,
+          "error": null
+        },
+        {
+          "gold": 16,
+          "predicted": 14,
+          "correct": 13,
+          "wrong": 1,
+          "invented": 0,
+          "missed": 2,
+          "wrong_fields": [
+            "owns_car"
+          ],
+          "invented_fields": [],
+          "missed_fields": [
+            "has_air_conditioning",
+            "number_of_windows"
+          ],
+          "follow_ups": 5,
+          "id": "b12",
+          "unusable": 0,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

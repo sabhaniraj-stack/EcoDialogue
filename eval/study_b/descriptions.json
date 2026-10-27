@@ -1,0 +1,62 @@
+[
+  {
+    "id": "b01",
+    "text": "We're a family of four in a detached house, about 150 square metres with 4 bedrooms. Gas central heating and gas for the hot water, no air conditioning. We have 3 TVs, 2 fridges and I do about 7 loads of washing a week. Roughly 12 windows. I drive a petrol car about 9,000 miles a year. We took one short-haul holiday flight to Spain and no other flights. I eat meat most days.",
+    "gold": {"home_type": "detached house", "household_size": 4, "floor_area_m2": 150, "bedrooms": 4, "main_heating_fuel": "mains gas", "water_heating_fuel": "mains gas", "has_air_conditioning": false, "tvs": 3, "fridges": 2, "washer_loads_per_week": 7, "number_of_windows": 12, "owns_car": true, "car_fuel": "petrol", "car_distance_per_year": 9000, "distance_unit": "miles", "short_haul_return_flights": 1, "domestic_return_flights": 0, "long_haul_return_flights": 0, "diet": "omnivore"}
+  },
+  {
+    "id": "b02",
+    "text": "I live alone in a one-bedroom flat in a big block, about 45 m2. Electric heating and electric water heater, no air con. One TV, one fridge, I wash about twice a week, maybe 6 windows. No car, I take the train roughly 2,500 km a year. No flights at all. I'm vegetarian.",
+    "gold": {"home_type": "flat in a block of 5 or more", "household_size": 1, "floor_area_m2": 45, "bedrooms": 1, "main_heating_fuel": "electricity", "water_heating_fuel": "electricity", "has_air_conditioning": false, "tvs": 1, "fridges": 1, "washer_loads_per_week": 2, "number_of_windows": 6, "owns_car": false, "rail_distance_per_year": 2500, "distance_unit": "km", "domestic_return_flights": 0, "short_haul_return_flights": 0, "long_haul_return_flights": 0, "diet": "vegetarian"}
+  },
+  {
+    "id": "b03",
+    "text": "Two of us in a terraced house, 3 bedrooms, around 100 square metres. Heating is a gas boiler which also does the hot water. We don't have air conditioning. Two TVs, one fridge-freezer, four washes a week and about 10 windows. We have an electric car and drive it roughly 6,000 miles a year. One long-haul trip to Canada last year. We both eat everything.",
+    "gold": {"home_type": "semi-detached or terraced house", "household_size": 2, "bedrooms": 3, "floor_area_m2": 100, "main_heating_fuel": "mains gas", "water_heating_fuel": "mains gas", "has_air_conditioning": false, "tvs": 2, "fridges": 1, "washer_loads_per_week": 4, "number_of_windows": 10, "owns_car": true, "car_fuel": "electric", "car_distance_per_year": 6000, "distance_unit": "miles", "long_haul_return_flights": 1, "diet": "omnivore"}
+  },
+  {
+    "id": "b04",
+    "text": "Rural cottage, 2 bedrooms, roughly 80 m2, heated by oil and the hot water is also oil. Just my wife and me. Wood burner too but oil is the main fuel. No air conditioning. We've got 1 television and 2 fridges. About 5 loads of washing weekly, 8 windows. We drive a diesel car about 12,000 miles a year. No flights. We're pescatarian.",
+    "gold": {"home_type": null, "household_size": 2, "bedrooms": 2, "floor_area_m2": 80, "main_heating_fuel": "heating oil", "water_heating_fuel": "heating oil", "has_air_conditioning": false, "tvs": 1, "fridges": 2, "washer_loads_per_week": 5, "number_of_windows": 8, "owns_car": true, "car_fuel": "diesel", "car_distance_per_year": 12000, "distance_unit": "miles", "domestic_return_flights": 0, "short_haul_return_flights": 0, "long_haul_return_flights": 0, "diet": "pescatarian", "area_type": "rural"}
+  },
+  {
+    "id": "b05",
+    "text": "I rent a small flat in a building with four flats, about 55 square metres, 2 bedrooms, shared with one flatmate. Gas heating, electric shower so electric water heating. No aircon. 2 TVs, 1 fridge, 3 washes a week, 7 windows. I don't own a car and rarely use buses, maybe 500 miles a year, and the taxi is rare. One domestic flight and one short-haul flight last year. Vegan.",
+    "gold": {"home_type": "flat in a block of 2 to 4", "tenure": "rent", "floor_area_m2": 55, "bedrooms": 2, "household_size": 2, "main_heating_fuel": "mains gas", "water_heating_fuel": "electricity", "has_air_conditioning": false, "tvs": 2, "fridges": 1, "washer_loads_per_week": 3, "number_of_windows": 7, "owns_car": false, "bus_distance_per_year": 500, "distance_unit": "miles", "domestic_return_flights": 1, "short_haul_return_flights": 1, "diet": "vegan"}
+  },
+  {
+    "id": "b06",
+    "text": "Big family home, 5 of us, 5 bedrooms and about 220 m2, detached. LPG heating and LPG water. We do have air conditioning. 4 TVs, 3 fridges, 12 washes a week, around 20 windows. Two cars but I'll just talk about mine: hybrid, 15,000 km a year. We fly a lot: 2 short-haul and 2 long-haul trips a year. Meat every day, quite a lot of it.",
+    "gold": {"home_type": "detached house", "household_size": 5, "bedrooms": 5, "floor_area_m2": 220, "main_heating_fuel": "LPG", "water_heating_fuel": "LPG", "has_air_conditioning": true, "tvs": 4, "fridges": 3, "washer_loads_per_week": 12, "number_of_windows": 20, "owns_car": true, "car_fuel": "hybrid", "car_distance_per_year": 15000, "distance_unit": "km", "short_haul_return_flights": 2, "long_haul_return_flights": 2, "diet": "omnivore"}
+  },
+  {
+    "id": "b07",
+    "text": "Semi-detached, three-bed, built in 1936. We are a couple with one child. Roughly 105 square metres. Gas heating, gas hot water, no AC, two TVs, a fridge, 5 washes a week, about 11 windows. The loft is poorly insulated and it is draughty all the time. I keep the heating at 21 degrees in the day. A petrol car, about 7,000 miles. No flights. We're omnivores, medium meat.",
+    "gold": {"home_type": "semi-detached or terraced house", "year_built": 1936, "household_size": 3, "bedrooms": 3, "floor_area_m2": 105, "main_heating_fuel": "mains gas", "water_heating_fuel": "mains gas", "has_air_conditioning": false, "tvs": 2, "fridges": 1, "washer_loads_per_week": 5, "number_of_windows": 11, "insulation": "poorly insulated", "draughtiness": "all the time", "day_thermostat_c": 21, "owns_car": true, "car_fuel": "petrol", "car_distance_per_year": 7000, "distance_unit": "miles", "domestic_return_flights": 0, "short_haul_return_flights": 0, "long_haul_return_flights": 0, "diet": "omnivore", "meat_level": "medium"}
+  },
+  {
+    "id": "b08",
+    "text": "I'm a student sharing a house with 3 others (so 4 of us), it's a terraced house with 4 bedrooms, maybe 90 square metres. Gas central heating, gas water. No air conditioning. Just 1 TV and 1 fridge between us, around 6 loads of washing a week, 9 windows. None of us have a car. I take buses a lot, about 1,200 km a year, and trains about 800 km. No flights this year. I eat meat only occasionally, so a low amount.",
+    "gold": {"home_type": "semi-detached or terraced house", "household_size": 4, "bedrooms": 4, "floor_area_m2": 90, "main_heating_fuel": "mains gas", "water_heating_fuel": "mains gas", "has_air_conditioning": false, "tvs": 1, "fridges": 1, "washer_loads_per_week": 6, "number_of_windows": 9, "owns_car": false, "bus_distance_per_year": 1200, "rail_distance_per_year": 800, "distance_unit": "km", "domestic_return_flights": 0, "short_haul_return_flights": 0, "long_haul_return_flights": 0, "diet": "omnivore", "meat_level": "low"}
+  },
+  {
+    "id": "b09",
+    "text": "Retired couple in a bungalow, 2 bedrooms, around 85 m2, the house is a detached bungalow. We have a heat pump for heating and hot water so it is all electric. No air conditioning. 2 TVs, 2 fridges, 4 loads of washing a week, 10 windows. We have solar panels on the roof. One small petrol car, only about 3,000 miles a year. One long-haul trip a year to see family in Australia. We eat fish but no meat.",
+    "gold": {"home_type": "detached house", "employment": "retired", "household_size": 2, "bedrooms": 2, "floor_area_m2": 85, "main_heating_fuel": "electricity", "water_heating_fuel": "electricity", "has_air_conditioning": false, "tvs": 2, "fridges": 2, "washer_loads_per_week": 4, "number_of_windows": 10, "has_solar_panels": true, "owns_car": true, "car_fuel": "petrol", "car_size": "small", "car_distance_per_year": 3000, "distance_unit": "miles", "long_haul_return_flights": 1, "diet": "pescatarian"}
+  },
+  {
+    "id": "b10",
+    "text": "My place is a mobile home, roughly 40 square metres, 2 bedrooms, me and my partner. We heat with LPG and have an electric immersion heater for water. No AC. A TV, a fridge, 3 washes a week, and 5 windows. We run an old diesel van as our car, about 10,000 miles a year. No flights. We eat everything.",
+    "gold": {"home_type": "mobile home", "floor_area_m2": 40, "bedrooms": 2, "household_size": 2, "main_heating_fuel": "LPG", "water_heating_fuel": "electricity", "has_air_conditioning": false, "tvs": 1, "fridges": 1, "washer_loads_per_week": 3, "number_of_windows": 5, "owns_car": true, "car_fuel": "diesel", "car_distance_per_year": 10000, "distance_unit": "miles", "domestic_return_flights": 0, "short_haul_return_flights": 0, "long_haul_return_flights": 0, "diet": "omnivore"}
+  },
+  {
+    "id": "b11",
+    "text": "Hi, I want to know my footprint. I have a flat and I'm a vegan. I do a lot of flying for work, maybe 6 short-haul trips and 3 long-haul trips a year.",
+    "gold": {"diet": "vegan", "short_haul_return_flights": 6, "long_haul_return_flights": 3}
+  },
+  {
+    "id": "b12",
+    "text": "Our home is 130 m2 with 4 bedrooms, there are 5 of us living here. It heats with a gas boiler, which also heats the water. Air conditioning in two rooms. We have 3 televisions and 2 fridges. We do a wash nearly every day, say 8 a week, with 14 windows. Our petrol car does about 8 thousand miles in a year. A couple of short-haul flights. We cook a lot of meat.",
+    "gold": {"floor_area_m2": 130, "bedrooms": 4, "household_size": 5, "main_heating_fuel": "mains gas", "water_heating_fuel": "mains gas", "has_air_conditioning": true, "tvs": 3, "fridges": 2, "washer_loads_per_week": 8, "number_of_windows": 14, "owns_car": true, "car_fuel": "petrol", "car_distance_per_year": 8000, "distance_unit": "miles", "short_haul_return_flights": 2, "diet": "omnivore"}
+  }
+]

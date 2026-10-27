@@ -91,3 +91,33 @@ Run-to-run noise on timings, measured by repeating the benchmark with no code ch
 **Checker evaluation** (`eval/study_c`, injected errors, 60 households, 17 numbers per text): faithful text never rejected (0 of 60); invented sentences and number words caught 100%; random wrong numbers 99.7%; 1% to 20% nudges 90 to 94%; decimal slips 82%; **swapping two valid numbers 0%**. Legitimate rounding to the nearest ten was rejected 58% of the time under the strict 2% rule and 0% under a 5% cap (detection unchanged). The headline rule was declared before the run and is not changed because of the result; the 5% cap is reported as a variant and recommended as the next default (a post hoc choice, to be flagged).
 
 **Limits for the write-up.** Numerical consistency only: it does not judge whether advice is sensible. It cannot detect swapped valid numbers; the template binds numbers to claims, so only an LLM writer can swap them. Detection of a wrong number depends on the pool size (about 29 numbers). The real LLM's first-reply failure rate is not measured yet (needs the DeepSeek key).
+
+## Step D: LLM extractor, API, database SQL, Study B harness (2026-10-27)
+
+**What.**
+- `services/extractor.py`: prompt generated from the Pydantic model (so it cannot drift), 2 worked examples, known answers passed in, robust JSON parsing (bare, fenced, wrapped in prose), merge with correction reporting, `DeepSeekClient` (logs requested and reported model version, latency, tokens per call).
+- API wired end to end: `/chat`, `/profile` (form path), `/confirm`, `/scenario`, `/questions`, `/metrics`, `/health`, `DELETE /session/{id}`; sessions in memory; every response and every HTTP response carries timings.
+- `database/migrations/0001_init.sql`: 8 tables, RLS everywhere, no personal-data columns, cascade deletion.
+- Study B: 12 described households with gold answers, scoring code, runner with oracle / noisy / deepseek sources.
+
+**Why.** O2 and C1 (constrained conversation feeding the model), O6 (prototype), deletion on request and logging of model versions (proposal section 3.3 and 3.4), and Studies B and C need the extraction and advice attempts logged per call.
+
+**Design decisions.**
+- The `/profile` form path is both the "standard form" baseline plumbing and the way to demo with no LLM key.
+- An LLM failure never fails a request: extraction records the error and asks the next question; advice falls back to the template.
+- Prompt and schema share one source of truth; a test checks every field appears in the prompt.
+- No Supabase project yet, so sessions live in memory and the SQL is checked but not run.
+
+**Measurements** (in-process client, no network, LLM replaced by an instant fake).
+| Endpoint | p50 (ms) | p95 (ms) |
+|---|---|---|
+| GET /health | 3.3 | 4.6 |
+| POST /profile (full form) | 3.6 | 5.1 |
+| POST /chat (instant fake LLM) | 6.2 | 7.9 |
+| POST /scenario | 32.9 | 38.0 |
+| **POST /confirm (full analysis + advice)** | **142.2** | **159.6** |
+Stages of one /confirm: models and footprint 30.4 ms, SHAP drivers 51.1, scenarios 51.3, advice 0.8, other under 0.1. Response 11.4 KB. Scenario time depends on the answers: a household that answered the optional insulation, draught, thermostat and dryer questions triggers 4 extra model reruns (116 ms instead of 51 ms in the Step B benchmark). Extraction prompt 925 words (5,465 characters) sent with every message: build 1.5 ms, parse 0.003 ms. Tests 127 -> 164. Code 2,452 -> 2,802 lines (test lines 849).
+
+**Not measured (needs a DeepSeek key).** Real LLM latency, token cost, extraction accuracy (Study B), first-reply advice failure rate (Study C part 2), model version reported by the API. The client follows DeepSeek's OpenAI-style chat API but has never called the live service, and the model id is configuration (`DEEPSEEK_MODEL`).
+
+**Limits.** Sessions are lost on restart. The 12 Study B descriptions were written by the developer, so they match the schema's vocabulary more closely than real users will: extend and vary them. The form baseline is not automated.

@@ -1,25 +1,32 @@
-"""POST /chat: user message in; follow-up question or fields to confirm out."""
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+"""POST /chat: the user's words in; extracted answers, warnings and the next questions out."""
+import time
 
-from app.schema import ExtractedProfile  # new real-data schema
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from app.api.deps import get_llm, turn_state
+from app.services import extractor
+from app.services.sessions import store
 
 router = APIRouter()
 
 
 class ChatRequest(BaseModel):
     session_id: str | None = None
-    message: str
+    message: str = Field(min_length=1, max_length=4000)
 
 
-class ChatResponse(BaseModel):
-    session_id: str
-    reply: str
-    profile: ExtractedProfile
-    missing: list[str]
-
-
-@router.post("/chat", response_model=ChatResponse)
-def chat(req: ChatRequest) -> ChatResponse:
-    # TODO phase 2: services.extractor -> ExtractedProfile -> missing() -> follow-up
-    raise HTTPException(status_code=501, detail="not implemented yet")
+@router.post("/chat")
+def chat(req: ChatRequest, llm=Depends(get_llm)) -> dict:
+    t0 = time.perf_counter()
+    if llm is None:
+        raise HTTPException(status_code=503, detail="LLM not configured: set DEEPSEEK_API_KEY, or send answers to /profile directly")
+    s = store.get_or_create(req.session_id)
+    out = extractor.extract(req.message, llm, s.profile)
+    st = turn_state(out["profile"], out["rejected"], out["changed_earlier_answers"])
+    s.profile = st["profile"]
+    s.history += [{"role": "user", "content": req.message, "ts": time.time()}, {"role": "assistant", "content": st["reply"], "ts": time.time()}]
+    return {"session_id": s.id, "reply": st["reply"], "profile": s.profile.model_dump(exclude_none=True), "complete": st["complete"],
+            "missing_required": st["missing_required"], "questions": st["questions"], "issues": st["issues"],
+            "rejected": out["rejected"], "extraction_error": out["error"],
+            "timings_ms": {**out["timings_ms"], "total": round((time.perf_counter() - t0) * 1000, 2)}}

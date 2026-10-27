@@ -213,6 +213,47 @@ def bench_advice():
     }
 
 
+def bench_api():
+    """Latency of each HTTP endpoint through the real FastAPI app (in-process client, no network), plus the extractor pieces."""
+    from fastapi.testclient import TestClient
+
+    from app.api.deps import get_llm
+    from app.main import app
+    from app.services import extractor, metrics
+
+    full = dict(home_type="semi-detached or terraced house", floor_area_m2=95, household_size=2, bedrooms=3, main_heating_fuel="mains gas",
+                water_heating_fuel="mains gas", has_air_conditioning=False, tvs=2, fridges=1, washer_loads_per_week=4, number_of_windows=9,
+                owns_car=True, car_fuel="petrol", car_distance_per_year=5000, distance_unit="miles", domestic_return_flights=0,
+                short_haul_return_flights=1, long_haul_return_flights=1, diet="omnivore")
+    fake_json = json.dumps({"household_size": 2, "bedrooms": 3, "main_heating_fuel": "mains gas"})
+    app.dependency_overrides[get_llm] = lambda: (lambda messages, json_mode=False: fake_json)
+    c = TestClient(app)
+    metrics.reset()
+    sid = c.post("/profile", json={"answers": full}).json()["session_id"]
+    c.post("/confirm", json={"session_id": sid})           # warm-up
+    out = {
+        "health": timeit_ms(lambda: c.get("/health"), 200, 10),
+        "questions": timeit_ms(lambda: c.get("/questions"), 200, 10),
+        "profile_form_full": timeit_ms(lambda: c.post("/profile", json={"answers": full}), 200, 10),
+        "chat_fake_llm_instant": timeit_ms(lambda: c.post("/chat", json={"message": "x"}), 200, 10),
+        "confirm_full_analysis": timeit_ms(lambda: c.post("/confirm", json={"session_id": sid}), 30, 2),
+        "scenario_what_if": timeit_ms(lambda: c.post("/scenario", json={"session_id": sid, "changes": {"car_fuel": "electric"}}), 60, 3),
+    }
+    app.dependency_overrides.clear()
+    r = c.post("/confirm", json={"session_id": sid}).json()
+    t = r["result"]["timings_ms"]
+    out["confirm_breakdown_ms"] = t
+    out["confirm_response_kb"] = round(len(json.dumps(r).encode()) / 1024, 1)
+    out["extractor"] = {
+        "system_prompt_chars": len(extractor.system_prompt()), "system_prompt_words": len(extractor.system_prompt().split()),
+        "build_messages": timeit_ms(lambda: extractor.build_messages("we have two TVs"), 500, 20),
+        "parse_json": timeit_ms(lambda: extractor.parse_json("```json\n" + fake_json + "\n```"), 2000, 50),
+        "extract_fake_llm": timeit_ms(lambda: extractor.extract("x", lambda m, json_mode=False: fake_json), 500, 20),
+    }
+    out["metrics_endpoint"] = c.get("/metrics").json()
+    return out
+
+
 def repo_stats():
     py = [p for d in ("backend", "scripts") for p in (ROOT / d).rglob("*.py") if ".venv" not in p.parts]
     tests = [p for p in py if p.name.startswith("test_")]
@@ -269,6 +310,12 @@ def flat(rec):
         f["template write p50 ms"] = ad["template_write"]["p50_ms"]
         f["number check p50 ms"] = ad["number_check"]["p50_ms"]
         f["advice words"] = ad["text_words"]
+    ap = rec.get("api")
+    if ap:
+        for k in ("profile_form_full", "confirm_full_analysis", "scenario_what_if"):
+            f[f"API {k} p50 ms"] = ap[k]["p50_ms"]
+        f["API confirm response KB"] = ap["confirm_response_kb"]
+        f["extractor prompt words"] = ap["extractor"]["system_prompt_words"]
     f["tests passed"] = rec["tests"]["passed"] if rec["tests"] else None
     f["code lines"] = rec["repo"]["code_lines"]
     f["test lines"] = rec["repo"]["test_lines"]
@@ -291,6 +338,7 @@ def main():
         "chat_layer": bench_chat_layer(),
         "pipeline": bench_pipeline(),
         "advice": bench_advice(),
+        "api": bench_api(),
         "tests": None if a.skip_tests else run_tests(),
         "repo": repo_stats(),
     }
@@ -348,6 +396,17 @@ def main():
             v = ad[k]
             L.append(f"| {k} | {v['p50_ms']} | {v['p95_ms']} | {v['p99_ms']} |")
         L.append("")
+    ap = rec.get("api")
+    if ap:
+        L += ["", "## HTTP API (in-process client, no network; LLM replaced by an instant fake)", "",
+              "| Endpoint | p50 (ms) | p95 (ms) | p99 (ms) | calls |", "|---|---|---|---|---|"]
+        for k in ("health", "questions", "profile_form_full", "chat_fake_llm_instant", "confirm_full_analysis", "scenario_what_if"):
+            v = ap[k]
+            L.append(f"| {k} | {v['p50_ms']} | {v['p95_ms']} | {v['p99_ms']} | {v['n']} |")
+        e = ap["extractor"]
+        L += ["", f"- Confirm response {ap['confirm_response_kb']} KB; stage breakdown (ms) of one /confirm: " + ", ".join(f"{k} {v}" for k, v in ap["confirm_breakdown_ms"].items()),
+              f"- Extraction prompt: {e['system_prompt_words']} words ({e['system_prompt_chars']} characters) sent with every message; build {e['build_messages']['p50_ms']} ms, parse {e['parse_json']['p50_ms']} ms, whole extract with instant fake LLM {e['extract_fake_llm']['p50_ms']} ms",
+              "- NOT measured: real LLM latency, token cost and live API errors (no DeepSeek key yet). A real /chat adds one LLM call; /confirm adds one only if the LLM writes the advice.", ""]
     if rec["tests"]:
         L.append(f"- Tests: {rec['tests']['passed']} passed, {rec['tests']['failed']} failed in {rec['tests']['seconds']} s")
     r = rec["repo"]

@@ -15,3 +15,5 @@ pytest tests. Run from the repo root: `pytest backend/tests`.
 - `test_scenarios.py` SHAP additivity and grouping, UK scaling, plain-English labels, scenarios checked against hand calculation, heat pump assumptions, applicability rules, ranking, model-rerun cache, result object completeness (102 tests in total pass)
 - `profile_sampler.py` random plausible complete profiles (used by tests and the Study C run)
 - `test_advice.py` number matching rule, tokeniser, text numbers allowed, number words, template passes its own check on 30 random households, the LLM sees only the view, retry with feedback, persistent errors fall back, LLM failure does not crash (127 tests in total pass)
+- `test_api.py` rewritten: every endpoint with a fake LLM, garbage and exceptions from the LLM, form path, cross-field error clearing, confirm/scenario/delete, metrics
+- `test_extractor_and_study.py` prompt contents, JSON parsing variants, merge, extraction never raises, DeepSeek request shape (httpx faked), Study B scoring, seed descriptions validity, SQL syntax (Postgres parser), RLS on every table, no personal-data columns (164 tests in total pass)

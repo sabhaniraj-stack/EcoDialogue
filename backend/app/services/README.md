@@ -35,3 +35,7 @@ One module per pipeline step.
 ## Advice (done, tested)
 - `explainer.py` `build_display`, `llm_view` (all the LLM may see), `explain_template`, `explain` (LLM with retry and template fallback, full attempt log)
 - `faithfulness.py` `check(text, result)`: every number must match the result; rule and idiom handling documented in the file. `ROUNDED_NUMBER_CAP` is 0.02.
+
+## LLM extraction (done, tested with fakes; live call untested)
+- `extractor.py` prompt generated from the model, `parse_json`, `merge`, `extract` (never raises), `DeepSeekClient` (needs a key).
+- `sessions.py` in-memory session store (stand-in for Supabase); `metrics.py` per-endpoint latency recorder behind GET /metrics.
