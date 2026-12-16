@@ -86,7 +86,8 @@ export default function App() {
     })();
   }, [questions.length]);
 
-  const clean = () => Object.fromEntries(Object.entries(answers).filter(([, v]) => v !== undefined && v !== ""));
+  // every question is sent; a blank one goes as null so the server forgets any earlier value
+  const clean = () => Object.fromEntries(questions.map((q) => [q.field, answers[q.field] === "" ? null : answers[q.field] ?? null]));
   const takeProfile = (r) => {
     setAnswers((a) => ({ ...a, ...r.profile }));
     setFeedback(r);
@@ -179,6 +180,12 @@ export default function App() {
         <section>
           <h2>Please check your answers</h2>
           <p>Only answers you confirm are used. You can go back and change any of them.</p>
+          {feedback?.issues?.length > 0 && (
+            <div className="feedback" role="alert">
+              <p>Some answers look unusual. Check them before you confirm.</p>
+              <ul>{feedback.issues.map((i) => <li key={i.code} className={i.severity}>{i.message}</li>)}</ul>
+            </div>
+          )}
           <table>
             <caption className="sr">Your answers</caption>
             <tbody>

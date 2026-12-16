@@ -90,11 +90,15 @@ def load_task(name: str) -> pd.DataFrame:
 def build_preprocessor(task: Task, scale: bool = False) -> Pipeline:
     """One encoder per task, fitted on training rows only.
 
-    Categorical codes -> strings -> one-hot (unseen = all zeros). Numeric -> median
+    Categorical codes -> strings -> one-hot (unseen = all zeros). For the home tasks an unanswered
+    category becomes the most common one in training; vehicle_miles keeps a "missing" category,
+    because its survey data really has gaps. Numeric -> median
     imputation with a missing flag. scale=True adds standardisation (needed for Ridge).
     """
+    impute = (SimpleImputer(strategy="constant", fill_value="missing") if task.name == "vehicle_miles"
+              else SimpleImputer(strategy="most_frequent"))
     cat = Pipeline([
-        ("impute", SimpleImputer(strategy="constant", fill_value="missing")),
+        ("impute", impute),
         ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
     ])
     num_steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]

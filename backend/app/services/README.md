@@ -16,7 +16,7 @@ One module per pipeline step.
 
 ## How the calculator works (`emissions.py`)
 `monthly_footprint(FootprintInputs(...))` returns the verified result object: total and breakdown (home electricity, home fuel, car, flights, transit, waste, diet), each split into direct and upstream (well-to-tank and grid losses), the inputs, the factor set, assumptions, and what is not modelled.
-- Home energy is per household and is divided by household size.
+- Home energy and household waste are per household and are divided by household size.
 - Electric cars are costed as kWh per mile x UK grid factor (never zero); this agrees with DESNZ's own published electric-car factor within 2% (tested).
 - Plug-in hybrids = petrol tailpipe + electricity. Their fuel upstream uses petrol's well-to-tank ratio because DESNZ's row mixes fuel and electricity.
 - Annual / 12 = monthly. Yearly = 12 x monthly, not a forecast.

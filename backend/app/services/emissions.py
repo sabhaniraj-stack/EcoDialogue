@@ -6,7 +6,7 @@ every number" half of the project. The returned dict is the verified result obje
 explainer and the faithfulness checker work from.
 
 Conventions
-- Home energy is per HOUSEHOLD (RECS), so it is divided by household size for a personal figure.
+- Home energy (RECS) and household waste are per HOUSEHOLD, so both are divided by household size.
 - upstream=True adds well-to-tank and grid losses to the direct factor (reported separately).
 - Annual figures / 12 = monthly. Yearly = 12 x monthly; it is not a forecast.
 """
@@ -153,7 +153,7 @@ def monthly_footprint(x: FootprintInputs) -> dict:
         "car": car_kg(x.car_miles_year, x.car_fuel, x.car_size, x.upstream),
         "flights": flights_kg(x.flights_km_year, x.include_rf),
         "transit": transit_kg(x.transit_km_year),
-        "waste": waste_kg(x.waste_kg_week, x.waste_route),
+        "waste": waste_kg(x.waste_kg_week / hh, x.waste_route),
         "diet": (diet_kg_year(x.diet, x.meat_level), 0.0),
     }
     breakdown = {}
@@ -171,7 +171,7 @@ def monthly_footprint(x: FootprintInputs) -> dict:
         "inputs": {k: v for k, v in x.__dict__.items()},
         "factor_set": FACTOR_SET,
         "assumptions": [
-            f"Home energy is divided by household size ({hh}) to give a personal share.",
+            f"Home energy and household waste are divided by household size ({hh}) to give a personal share.",
             ("Home electricity and fuel use are model estimates trained on US household surveys, scaled to typical UK use with one factor per fuel (eval/uk_validation); they are not meter readings."
              if x.uk_calibrated else
              "Home electricity and fuel use are model estimates trained on US household surveys and NOT adjusted for the UK, so they are probably too high for UK homes."),

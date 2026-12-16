@@ -23,6 +23,9 @@ def profile(req: ProfileRequest) -> dict:
     s = store.get_or_create(req.session_id)
     found, rejected = ExtractedProfile.from_llm(req.answers)
     merged, changed = extractor.merge(s.profile, found)
+    # an explicit null means the person blanked that answer, so forget it (a field left out is kept)
+    blanked = {k: None for k, v in req.answers.items() if v is None and k in ExtractedProfile.model_fields}
+    merged = merged.model_copy(update=blanked)
     st = turn_state(merged, rejected, changed)
     s.profile = st["profile"]
     return {"session_id": s.id, "reply": st["reply"], "profile": s.profile.model_dump(exclude_none=True), "complete": st["complete"],

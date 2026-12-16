@@ -133,6 +133,26 @@ describe("App flow", () => {
     expect(global.fetch.mock.calls.some(([u, o]) => u.startsWith("/api/session/") && o.method === "DELETE")).toBe(true);
   });
 
+  it("sends a blank answer as null, so the server forgets the old value", async () => {
+    render(<App />);
+    await screen.findByText("Or answer the questions");
+    await userEvent.click(screen.getByRole("button", { name: "Check my answers" }));
+    await screen.findByText("Please check your answers");
+    const [, opts] = global.fetch.mock.calls.find(([u]) => u === "/api/profile");
+    expect(JSON.parse(opts.body).answers.insulation).toBeNull();
+  });
+
+  it("shows warnings on the confirmation screen", async () => {
+    const warned = { ...profileComplete, issues: [{ code: "car_distance_tiny", severity: "warning", fields: [], message: "Did you mean per week?" }] };
+    const base = global.fetch;
+    global.fetch = vi.fn((url, opts) => (url === "/api/profile" ? json(warned) : base(url, opts)));
+    render(<App />);
+    await screen.findByText("Or answer the questions");
+    await userEvent.click(screen.getByRole("button", { name: "Check my answers" }));
+    await screen.findByText("Please check your answers");
+    expect(screen.getByText("Did you mean per week?")).toBeInTheDocument();
+  });
+
   it("shows a clear message when the server is down", async () => {
     global.fetch = vi.fn(() => Promise.reject(new Error("network")));
     render(<App />);

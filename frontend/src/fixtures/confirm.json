@@ -64,7 +64,7 @@
    },
    "factor_set": "DESNZ 2026 v1.2 (diet: Scarborough et al. 2014)",
    "assumptions": [
-    "Home energy is divided by household size (2) to give a personal share.",
+    "Home energy and household waste are divided by household size (2) to give a personal share.",
     "Home electricity and fuel use are model estimates trained on US household surveys, scaled to typical UK use with one factor per fuel (eval/uk_validation); they are not meter readings.",
     "Fuel energy is attributed to the main heating fuel using gross calorific value factors.",
     "Upstream (well-to-tank and grid losses) is included and shown separately.",

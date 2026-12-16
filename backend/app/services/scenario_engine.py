@@ -53,6 +53,15 @@ def _group_of(col: str, variables: list) -> str:
     return best
 
 
+def top_drivers(by_var: dict, home: dict, top: int) -> list:
+    """The biggest effects, leaving out model inputs the app never asks about (such as income)."""
+    shown = [(v, e) for v, e in by_var.items() if v in VAR_TO_FIELD or v == "BA_climate"]
+    return [{"factor": pretty(v), "survey_variable": v,
+             "effect_kwh_year": round(e, 1), "direction": "raises" if e > 0 else "lowers",
+             "answered": v in home}
+            for v, e in sorted(shown, key=lambda kv: -abs(kv[1]))[:top]]
+
+
 def explain_home(profile: ExtractedProfile, region: str = "uk", top: int = 5) -> dict:
     """Top drivers of the predicted electricity and fuel use of this household, in kWh a year."""
     home = fb.to_home_profile(profile)
@@ -72,14 +81,10 @@ def explain_home(profile: ExtractedProfile, region: str = "uk", top: int = 5) ->
             by_var[g] = by_var.get(g, 0.0) + float(val) * scale
         base = float(np.ravel(ex.expected_value)[0]) * scale
         raw_pred = float(b["pipeline"].predict(frame)[0]) * scale
-        items = sorted(by_var.items(), key=lambda kv: -abs(kv[1]))
         out[key] = {
             "typical_home_kwh_year": round(base, 1),
             "predicted_kwh_year": round(raw_pred, 1),
-            "drivers": [{"factor": pretty(v), "survey_variable": v,
-                         "effect_kwh_year": round(e, 1), "direction": "raises" if e > 0 else "lowers",
-                         "answered": v in home}
-                        for v, e in items[:top]],
+            "drivers": top_drivers(by_var, home, top),
             "sum_of_all_effects_kwh_year": round(sum(by_var.values()), 1),
         }
     return out
